@@ -1257,11 +1257,6 @@ body.mm-select .mm-bar { display: flex; }
 .cm-seg { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
 .cm-seg button { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
 .cm-seg button.on { background: var(--teal); color: #fff; }
-.cm-filter { display: flex; gap: 6px; padding: 0 2px 10px; }
-.cm-filter button { flex: 1; border: 1px solid var(--border); background: var(--card); color: var(--text-2); border-radius: 10px; padding: 7px 8px; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cm-filter button b { display: inline-block; min-width: 18px; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--border); color: var(--text-2); font-size: 11.5px; }
-.cm-filter button.on { border-color: #E39B22; background: color-mix(in srgb, #E39B22 14%, var(--card)); color: var(--text); }
-.cm-filter button.on b { background: #E39B22; color: #fff; }
 .cm-empty { text-align: center; padding: 34px 16px; font-size: 15px; font-weight: 800; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
 .cm-empty small { font-size: 12px; font-weight: 600; color: var(--text-2); }
 .cm-res { display: flex; gap: 6px; padding: 8px 10px 0; }
@@ -2874,12 +2869,13 @@ a:focus:not(:focus-visible) { outline: none; }
 :root { --pill-gap: 12px; --pill-h: 60px; }
 .nav-btn svg.line { fill: none; stroke: currentColor; stroke-width: 1.7; }
 .nav-btn.active svg.line { stroke-width: 2; }
-#nav-dash{--k:#5B6CF0} #nav-patients{--k:#2D9C99} #nav-calls{--k:#E39B22} #nav-invoice{--k:#2FA36B} #nav-report{--k:#9B5DE5}
+#nav-dash{--k:#5B6CF0} #nav-patients{--k:#2D9C99} #nav-invoice{--k:#2FA36B} #nav-report{--k:#9B5DE5}
 @media (max-width: 959px) {
   .bottom-nav {
     left: 14px; right: 14px;
     bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pill-gap));
-    max-width: 560px; margin: 0 auto;
+    /* 4 icons since the Reminders tab went (Dec 4, 2026): each keeps the width it had with 5, so the pill is 4/5 as wide, centred */
+    max-width: min(460px, calc((100vw - 40px) * .8 + 12px)); margin: 0 auto;
     height: var(--pill-h);
     padding: 0 6px;
     align-items: center;
@@ -3648,11 +3644,6 @@ a:focus:not(:focus-visible) { outline: none; }
   <button class="nav-btn active" data-view="patients" id="nav-patients" aria-label="Patients" title="Patients">
     <svg viewBox="0 0 24 24" class="line" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M17.8 14.6c1.8.6 3 2.4 3.4 5.4"/></svg>
     <span>Patients</span>
-  </button>
-  <button class="nav-btn" data-view="calls" id="nav-calls" aria-label="Calls" title="Calls (Call mode)">
-    <svg viewBox="0 0 24 24" class="line" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.4v2.8a1.9 1.9 0 0 1-2.1 1.9 18.6 18.6 0 0 1-8.1-2.9 18.3 18.3 0 0 1-5.6-5.6 18.6 18.6 0 0 1-2.9-8.1A1.9 1.9 0 0 1 4.2 2.4H7a1.9 1.9 0 0 1 1.9 1.6c.1.9.4 1.7.7 2.5a1.9 1.9 0 0 1-.4 2L8 9.7a15 15 0 0 0 5.6 5.6l1.2-1.2a1.9 1.9 0 0 1 2-.4c.8.3 1.6.6 2.5.7a1.9 1.9 0 0 1 1.7 2z"/></svg>
-    <span>Calls</span>
-    <span class="nav-badge hidden" id="badge-calls" style="background:#E39B22"></span>
   </button>
   <button class="nav-btn" data-view="invoice" id="nav-invoice" aria-label="Invoice" title="Invoice">
     <svg viewBox="0 0 24 24" class="line" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5h13v17l-2.2-1.3-2.2 1.3-2.1-1.3-2.1 1.3-2.2-1.3-2.2 1.3z"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/></svg>
@@ -4539,8 +4530,7 @@ function updateTabCounts() {
     if (c.overdue > 0) { badge.textContent = c.overdue; badge.classList.remove('hidden'); }
     else badge.classList.add('hidden');
   }
-  // (Reminders tab removed Dec 4, 2026 — the Calls button + Call mode "To call" replace it)
-  if (typeof _cmBadge === 'function') _cmBadge();
+  // (Reminders tab removed Dec 4, 2026 — Call mode replaces it)
 }
 
 function getFilteredPatients() {
@@ -4749,7 +4739,6 @@ function renderPatientList() {
     _restoreOpenNotes(openNoteState);
     if (keep) window.scrollTo(0, y);
     _cmFillLegs(el);
-    _cmBadge();
     return;
   }
 
@@ -5894,13 +5883,6 @@ function _cmSet(v) {
   _listKey = '';
   renderPatientList();
   window.scrollTo(0, 0);
-  _cmNavSync();
-}
-// Bottom bar: "Calls" lights up in Call mode, "Patients" with the cards
-function _cmNavSync() {
-  if (currentView !== 'patients') return;
-  document.getElementById('nav-patients')?.classList.toggle('active', _callMode === 'off');
-  document.getElementById('nav-calls')?.classList.toggle('active', _callMode !== 'off');
 }
 function toggleCallMode() { _cmSet(_callMode === 'off' ? 'on' : 'off'); }
 // Two looks, same patients and order: 'days' (a header per day) or 'timeline' (date rail on the left)
@@ -5948,9 +5930,7 @@ function _cmRow(p, leg) {
 }
 // Contacts + Timeline in one: day chips on top, a date rail that stays pinned while you scroll that day,
 // initials, time pills.
-function _cmRender(tabList) {
-  const tc = _cmToCall(), toCall = _cmFilter === 'tocall';
-  const list = toCall ? tc.filter(_cmSearchOk) : tabList;
+function _cmRender(list) {
   const _sa = document.getElementById('searchArea'); if (_sa) document.documentElement.style.setProperty('--cm-top', Math.round(_sa.getBoundingClientRect().bottom) + 'px');
   const today = todayStr();
   // Same grouping as the cards: confirmed by appointment day first, then the rest by due date
@@ -5960,15 +5940,12 @@ function _cmRender(tabList) {
   list.filter(isConf).forEach(p => add(p['Appointment Date & Time'].split('T')[0], true, p));
   list.filter(p => !isConf(p)).forEach(p => add(p['Due Date'] || 'Unknown', false, p));
   groups.sort((a, b) => (b.conf - a.conf) || a.key.localeCompare(b.key));
-  // within a day: by time; in "To call", anyone who didn't answer today goes to the end of their day
-  const naT = p => toCall && _cmCallState(p).naToday ? 1 : 0;
-  groups.forEach(g => g.pats.sort((a, b) => (naT(a) - naT(b)) || String(a['Appointment Date & Time'] || '').localeCompare(String(b['Appointment Date & Time'] || ''))));
+  groups.forEach(g => g.pats.sort((a, b) => String(a['Appointment Date & Time'] || '').localeCompare(String(b['Appointment Date & Time'] || ''))));
   const d = k => new Date(k + 'T12:00:00');
   const tl = _cmLook() === 'timeline';
   const top = `<div class="cm-top"><span class="cm-seg"><button class="${tl ? '' : 'on'}" onclick="_cmStyle('days')">Contacts</button><button class="${tl ? 'on' : ''}" onclick="_cmStyle('timeline')">Timeline</button></span>
-    <span class="cm-count">${list.length} patient${list.length === 1 ? '' : 's'}</span><button class="cm-x" onclick="_cmSet('off')">✕ Cards</button></div>
-    <div class="cm-filter"><button class="${toCall ? 'on' : ''}" onclick="_cmSetFilter('tocall')">📞 To call <b>${tc.length}</b></button><button class="${toCall ? '' : 'on'}" onclick="_cmSetFilter('tab')">${esc(_cmTabName())} <b>${tabList.length}</b></button></div>`;
-  if (!list.length) return top + `<div class="cm-empty">${toCall ? (searchQuery ? 'Nobody to call matches your search.' : '🎉 Nobody left to call.<br><small>Patients come back here when their visit gets close or a call is due.</small>') : 'No patients on this tab.'}</div>`;
+    <span class="cm-count">${list.length} patient${list.length === 1 ? '' : 's'}</span><button class="cm-x" onclick="_cmSet('off')">✕ Cards</button></div>`;
+  if (!list.length) return top + `<div class="cm-empty">No patients on this tab.</div>`;
   const chips = groups.map((g, i) => {
     if (g.key === 'Unknown') return `<button class="cm-chip" onclick="_cmJump('cmg${i}')">—<b>?</b></button>`;
     const x = d(g.key);
@@ -5977,23 +5954,16 @@ function _cmRender(tabList) {
   if (!tl) return top + `<div class="cm-chips">${chips}</div><div class="cm-list">${groups.map((g, i) => {
     const lbl = g.key === today ? 'Today' : g.key === 'Unknown' ? 'No date' : d(g.key).toLocaleDateString('en-CA', { weekday: 'short', day: 'numeric', month: 'short' });
     const cls = g.key === today ? ' today' : (g.key < today && g.key !== 'Unknown') ? ' past' : '';
-    return `<div class="cm-grp" id="cmg${i}" data-conf="${g.conf ? 1 : 0}"><div class="cm-day${cls}"><span>${esc(lbl)}${g.conf ? ' · ✓ appt' : ' · due'}</span><span class="cm-n">${g.pats.length}</span></div>${g.pats.map((p, j) => _cmRow(p, g.conf && j > 0 && !toCall)).join('')}</div>`;
+    return `<div class="cm-grp" id="cmg${i}" data-conf="${g.conf ? 1 : 0}"><div class="cm-day${cls}"><span>${esc(lbl)}${g.conf ? ' · ✓ appt' : ' · due'}</span><span class="cm-n">${g.pats.length}</span></div>${g.pats.map((p, j) => _cmRow(p, g.conf && j > 0)).join('')}</div>`;
   }).join('')}</div>`;
   return top + `<div class="cm-chips">${chips}</div><div class="cm-list">${groups.map((g, i) => {
     const x = d(g.key), past = g.key < today && g.key !== 'Unknown';
     const rail = g.key === 'Unknown' ? '<b>?</b>' : `${esc(x.toLocaleDateString('en-CA', { weekday: 'short' }))}<b>${x.getDate()}</b>${esc(x.toLocaleDateString('en-CA', { month: 'short' }))}${g.conf ? '' : '<i>due</i>'}`;
-    return `<div class="cm-tl" id="cmg${i}"><div class="cm-rail${g.key === today ? ' today' : past ? ' past' : ''}${g.conf ? '' : ' due'}"><div class="cm-rail-in">${rail}</div></div><div class="cm-grp" data-conf="${g.conf ? 1 : 0}">${g.pats.map((p, j) => _cmRow(p, g.conf && j > 0 && !toCall)).join('')}</div></div>`;
+    return `<div class="cm-tl" id="cmg${i}"><div class="cm-rail${g.key === today ? ' today' : past ? ' past' : ''}${g.conf ? '' : ' due'}"><div class="cm-rail-in">${rail}</div></div><div class="cm-grp" data-conf="${g.conf ? 1 : 0}">${g.pats.map((p, j) => _cmRow(p, g.conf && j > 0)).join('')}</div></div>`;
   }).join('')}</div>`;
 }
 
-// ── "To call" (replaces the old Reminders tab, Dec 4, 2026) ──
-// Who still needs a call — worked out from the patient list and the quick note only (the note is the record):
-//  • a visit in the next 3 weeks (or a missed one) whose note has no "HH:MM-HH:MM, OK" yet, and
-//  • no visit booked yet, due within 2 weeks (or overdue).
-// A "📞 OK …" or "💬 Texted …" line from the last 7 days takes them off the list; "📵 No answer" keeps them on
-// (moved to the end of their day for today). Patients on hold or already injected are left out.
-let _cmFilter = 'tocall';
-try { _cmFilter = localStorage.getItem('vapiq_cm_filter') === 'tab' ? 'tab' : 'tocall'; } catch {}
+// ── Call results (Dec 4, 2026) — read from / written to the quick note, which stays the only record ──
 const CM_MON = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
 const _cmIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function _cmDay(txt) {             // "4 Dec" → "2026-12-04" (a date ahead of tomorrow is last year's)
@@ -6011,34 +5981,6 @@ function _cmCallState(p, note) {
   const na = days(/📵 No answer (\d{1,2} [A-Za-z]{3})/g);
   return { ok: /\d{1,2}[:.]\d{2}\s*[-–]\s*\d{1,2}[:.]\d{2}\s*,?\s*ok\b/i.test(note), done,
            na: na.filter(d => d >= wk).length, naToday: na.includes(today) };
-}
-function _cmToCall() {
-  const today = todayStr(), d = n => _cmIso(new Date(Date.now() + n * 86400000));
-  const in3w = d(21), in2w = d(14);
-  return patients.filter(p => {
-    if (p['Archived'] || p['Injection Administered']) return false;
-    const appt = p['Appointment Date & Time'] ? p['Appointment Date & Time'].split('T')[0] : '';
-    const conf = !!(p['Appointment Confirmed'] && appt);
-    const st = _cmCallState(p);
-    if (st.done) return false;
-    if (conf) return appt <= in3w && !st.ok;                      // visit coming (or missed), not confirmed with the patient
-    const due = /^\d{4}-\d{2}-\d{2}$/.test(p['Due Date'] || '') ? p['Due Date'] : '';
-    return !!due && due <= in2w;                                   // needs booking
-  });
-}
-function _cmSearchOk(p) {
-  const q = String(searchQuery || '').trim().toLowerCase(); if (!q) return true;
-  return [p['Patient Name'], p['File Number'], p['Address']].some(v => String(v || '').toLowerCase().includes(q));
-}
-function _cmTabName() {
-  const b = document.querySelector(`.tab-btn[data-tab="${currentTab}"]`);
-  return b ? b.childNodes[0].textContent.trim() || 'This tab' : 'This tab';
-}
-function _cmSetFilter(v) { _cmFilter = v; try { localStorage.setItem('vapiq_cm_filter', v); } catch {} _listKey = ''; renderPatientList(); window.scrollTo(0, 0); }
-function _cmBadge() {
-  const b = document.getElementById('badge-calls'); if (!b) return;
-  let n = 0; try { n = _cmToCall().length; } catch {}
-  b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n);
 }
 // Tapping a phone: the call starts, and the result buttons are waiting under the row when you come back
 function _cmAfterCall(fn) {
@@ -6069,9 +6011,8 @@ function _cmResult(fn, kind) {
   toast(`${_smsFull(p['Patient Name']) || '#' + fn}: ${msg}`, kind === 'ok' ? 'success' : 'warning', kind === 'ok' ? '✓' : '📵');
   _listKey = '';
   renderPatientList();
-  _cmBadge();
 }
-window._cmSetFilter = _cmSetFilter; window._cmResult = _cmResult; window._cmAfterCall = _cmAfterCall; window._cmBadge = _cmBadge; window._cmNavSync = _cmNavSync;
+window._cmResult = _cmResult; window._cmAfterCall = _cmAfterCall;
 
 // ── Drive between visits (estimate) ──
 // On an appointment day, each patient after the first shows the drive from the one before:
@@ -6349,14 +6290,7 @@ const _debouncedRenderView    = _debounce(() => renderView(), 180);
 const _debouncedMirSearch     = _debounce(() => mirApplySearch(), 150);
 
 function switchView(view) {
-  if (view === 'reminders') view = 'calls';      // Reminders tab removed Dec 4, 2026 — Calls replaces it
-  if (view === 'calls') {
-    view = 'patients';
-    _callMode = 'on'; _cmFilter = 'tocall';
-    try { localStorage.setItem('vapiq_callmode', 'on'); localStorage.setItem('vapiq_cm_filter', 'tocall'); } catch {}
-    document.getElementById('cmBtn')?.classList.add('on');
-    _listKey = '';
-  }
+  if (view === 'reminders') view = 'patients';   // Reminders tab removed Dec 4, 2026
   currentView = view;
   const patientArea  = document.getElementById('mainContent');
   const dashView     = document.getElementById('dashView');
@@ -6397,7 +6331,6 @@ function switchView(view) {
     searchArea.classList.remove('hidden');
     renderPatientList();
   }
-  _cmNavSync();
 }
 function switchToTab(tab) {
   currentTab = tab;
@@ -11690,10 +11623,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Nav
   document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const v = btn.dataset.view;
-      if (v === 'patients' && _callMode !== 'off' && currentView === 'patients') { _cmSet('off'); return; }   // Patients = the cards
-      if (v === 'patients' && _callMode !== 'off') { _callMode = 'off'; try { localStorage.setItem('vapiq_callmode', 'off'); } catch {} document.getElementById('cmBtn')?.classList.remove('on'); }
-      switchView(v);
+      switchView(btn.dataset.view);
     });
   });
   // nav-new removed — patients added via PDF / Apple Notes in drawer
