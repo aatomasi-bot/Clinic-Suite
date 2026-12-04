@@ -1274,6 +1274,7 @@ body.mm-select .mm-bar { display: flex; }
 .cm-who small .slot { color: var(--teal-dark); font-weight: 800; }
 .cm-who small .none { color: var(--text-3); }
 .cm-who small .tx { color: #2E7D55; font-weight: 700; }
+.cm-tl .cm-who small .tx .d { display: none; }   /* Timeline is narrower: icon only; Contacts shows the date */
 .cm-btn { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; border: 0; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; position: relative; font-size: 12px; font-weight: 900; }
 .cm-btn svg { width: 16px; height: 16px; }
 .cm-ph { color: #2E7D55; background: color-mix(in srgb, #3D9A6B 25%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, #3D9A6B 38%, transparent); }
@@ -5903,7 +5904,7 @@ function _cmRow(p, leg) {
   const tx = [...String(note).matchAll(/💬 Texted ([^(\n]+)/g)].pop();
   const ph1 = String(p['Phone 1'] || '').trim(), ph2 = String(p['Phone 2'] || '').trim();
   const tel = n => esc(n.replace(/[^\d+]/g, ''));
-  const sub = `<span class="cm-pill${time ? '' : ' none'}">${time ? esc(time) : 'no time'}</span> #${efn}${tx ? ` · <span class="tx">texted ${esc(tx[1].trim())}</span>` : ''}`;
+  const sub = `<span class="cm-pill${time ? '' : ' none'}">${time ? esc(time) : 'no time'}</span> #${efn}${tx ? ` <span class="tx" title="Texted ${esc(tx[1].trim())}">💬<span class="d"> ${esc(tx[1].trim())}</span></span>` : ''}`;
   return `<div class="cm-row${leg ? ' has-leg' : ''}" data-fnum="${efn}" data-pid="${esc(String(p.id))}">
     ${leg ? '<span class="cm-leg"></span>' : ''}
     <span class="cm-who"><b>${esc(name)}</b><small>${sub}</small></span>
