@@ -1254,19 +1254,23 @@ body.mm-select .mm-bar { display: flex; }
 .cm-count { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text-2); }
 .cm-x { border: 1px solid var(--border); background: var(--card); color: var(--text-2); border-radius: 999px; padding: 6px 10px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
 .cm-list { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: clip; }
-.cm-title { font-size: 13px; font-weight: 800; color: var(--text); }
-.cm-row { display: flex; align-items: center; gap: 7px; padding: 7px 10px; border-bottom: 1px solid var(--border); min-height: 52px; position: relative; }
+.cm-seg { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
+.cm-seg button { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.cm-seg button.on { background: var(--teal); color: #fff; }
+.cm-grp { min-width: 0; scroll-margin-top: calc(var(--cm-top, var(--search-area-h)) + 4px); }
+.cm-day { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: var(--cm-top, var(--search-area-h)); z-index: 2; }
+.cm-day.today { color: var(--teal-dark); }
+.cm-day.past { color: #B45309; }
+.cm-day .cm-n { background: var(--border); border-radius: 999px; padding: 0 7px; color: var(--text-2); }
+.cm-row { display: flex; align-items: center; gap: 7px; padding: 8px 10px; min-width: 0; border-bottom: 1px solid var(--border); min-height: 52px; position: relative; }
 .cm-row.has-leg { padding-top: 10px; }
 /* drive from the previous visit: a tiny tag sitting on the line between the two rows */
-.cm-leg { position: absolute; top: 0; left: 45px; transform: translateY(-50%); font-size: 9.5px; font-weight: 700; line-height: 13px; padding: 0 6px; border-radius: 999px;
+.cm-leg { position: absolute; top: 0; left: 10px; transform: translateY(-50%); font-size: 9.5px; font-weight: 700; line-height: 13px; padding: 0 6px; border-radius: 999px;
   color: var(--text-2); background: var(--card); border: 1px solid var(--border); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 1; }
 .cm-leg.on { opacity: 1; }
-.cm-av { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800;
-  color: var(--teal-dark); background: color-mix(in srgb, var(--teal) 18%, var(--card)); }
-.cm-av.unconf { color: #6D5BB5; background: color-mix(in srgb, #7B68C8 18%, var(--card)); }
 .cm-who { flex: 1; min-width: 0; line-height: 1.25; }
-.cm-who b { display: block; font-size: 14px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cm-who small { display: block; font-size: 11.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-who b { display: block; font-size: 15.5px; letter-spacing: -.01em; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-who small { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cm-who small .slot { color: var(--teal-dark); font-weight: 800; }
 .cm-who small .none { color: var(--text-3); }
 .cm-who small .tx { color: #2E7D55; font-weight: 700; }
@@ -1287,7 +1291,7 @@ body.mm-select .mm-bar { display: flex; }
 .cm-chip b { display: block; font-size: 15px; color: var(--text); }
 .cm-chip.today { border-color: var(--teal); color: var(--teal-dark); }
 .cm-chip.due { border-style: dashed; }
-.cm-tl { display: grid; grid-template-columns: 42px 1fr; border-bottom: 2px solid var(--border); scroll-margin-top: calc(var(--cm-top, var(--search-area-h)) + 4px); }
+.cm-tl { display: grid; grid-template-columns: 42px minmax(0, 1fr); border-bottom: 2px solid var(--border); scroll-margin-top: calc(var(--cm-top, var(--search-area-h)) + 4px); }
 .cm-tl:last-child { border-bottom: 0; }
 .cm-rail { border-right: 2px solid color-mix(in srgb, var(--teal) 40%, var(--border)); text-align: center; font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--text-2); }
 .cm-rail.due { border-right-color: color-mix(in srgb, #7B68C8 40%, var(--border)); }
@@ -1297,22 +1301,20 @@ body.mm-select .mm-bar { display: flex; }
 .cm-rail.today b, .cm-rail.today { color: var(--teal-dark); }
 .cm-rail.past b { color: #B45309; }
 .cm-tl .cm-row:last-child { border-bottom: 0; }
-.cm-pill { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 0 7px; margin-right: 3px; line-height: 1.5; color: var(--teal-dark); background: var(--teal-light); border: 1px solid color-mix(in srgb, var(--teal) 35%, transparent); }
+.cm-pill { display: inline-block; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 0 7px; margin-right: 3px; line-height: 1.5; color: var(--teal-dark); background: var(--teal-light); border: 1px solid color-mix(in srgb, var(--teal) 35%, transparent); }
 .cm-pill.none { color: var(--text-3); background: transparent; border: 1px dashed var(--border); }
 [data-theme="dark"] .cm-pill:not(.none), [data-theme="dark"] .cm-who small .slot { color: var(--teal-2); }
 [data-theme="dark"] .cm-pill:not(.none) { background: color-mix(in srgb, var(--teal) 22%, transparent); }
-[data-theme="dark"] .cm-av { color: var(--teal-2); background: color-mix(in srgb, var(--teal) 26%, var(--card)); }
-[data-theme="dark"] .cm-av.unconf { color: #B9AEF0; background: color-mix(in srgb, #7B68C8 28%, var(--card)); }
 [data-theme="dark"] .cm-rail i { color: #B9AEF0; }
+[data-theme="dark"] .cm-day.today { color: var(--teal-2); }
 [data-theme="dark"] .cm-rail.today, [data-theme="dark"] .cm-rail.today b, [data-theme="dark"] .cm-chip.today { color: var(--teal-2); }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) .cm-pill:not(.none), html:not([data-theme="light"]) .cm-who small .slot { color: var(--teal-2); }
   html:not([data-theme="light"]) .cm-pill:not(.none) { background: color-mix(in srgb, var(--teal) 22%, transparent); }
   html:not([data-theme="light"]) .cm-rail i { color: #B9AEF0; }
+  html:not([data-theme="light"]) .cm-day.today { color: var(--teal-2); }
   html:not([data-theme="light"]) .cm-rail.today, html:not([data-theme="light"]) .cm-rail.today b, html:not([data-theme="light"]) .cm-chip.today { color: var(--teal-2); }
   html:not([data-theme="light"]) .cm-who small .tx { color: #7FD3A4; }
-  html:not([data-theme="light"]) .cm-av { color: var(--teal-2); background: color-mix(in srgb, var(--teal) 26%, var(--card)); }
-  html:not([data-theme="light"]) .cm-av.unconf { color: #B9AEF0; background: color-mix(in srgb, #7B68C8 28%, var(--card)); }
 }
 /* ── Text the patient (bilingual SMS) — Nov 26, 2026 ── */
 .sms-btn { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
@@ -5881,6 +5883,9 @@ function _cmSet(v) {
   window.scrollTo(0, 0);
 }
 function toggleCallMode() { _cmSet(_callMode === 'off' ? 'on' : 'off'); }
+// Two looks, same patients and order: 'days' (a header per day) or 'timeline' (date rail on the left)
+function _cmLook() { try { return localStorage.getItem('vapiq_callmode_style') === 'timeline' ? 'timeline' : 'days'; } catch { return 'days'; } }
+function _cmStyle(v) { try { localStorage.setItem('vapiq_callmode_style', v); } catch {} _listKey = ''; renderPatientList(); }
 function _cmJump(id) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 const _cmIcons = {
   phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
@@ -5898,11 +5903,9 @@ function _cmRow(p, leg) {
   const tx = [...String(note).matchAll(/💬 Texted ([^(\n]+)/g)].pop();
   const ph1 = String(p['Phone 1'] || '').trim(), ph2 = String(p['Phone 2'] || '').trim();
   const tel = n => esc(n.replace(/[^\d+]/g, ''));
-  const ini = name.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   const sub = `<span class="cm-pill${time ? '' : ' none'}">${time ? esc(time) : 'no time'}</span> #${efn}${tx ? ` · <span class="tx">texted ${esc(tx[1].trim())}</span>` : ''}`;
   return `<div class="cm-row${leg ? ' has-leg' : ''}" data-fnum="${efn}" data-pid="${esc(String(p.id))}">
     ${leg ? '<span class="cm-leg"></span>' : ''}
-    <span class="cm-av${conf ? '' : ' unconf'}">${esc(ini)}</span>
     <span class="cm-who"><b>${esc(name)}</b><small>${sub}</small></span>
     ${ph1 ? `<a class="cm-btn cm-ph" href="tel:${tel(ph1)}" aria-label="Call phone 1" title="${esc(ph1)}">${_cmIcons.phone}</a>` : ''}
     ${ph2 ? `<a class="cm-btn cm-ph" href="tel:${tel(ph2)}" aria-label="Call phone 2" title="${esc(ph2)}">${_cmIcons.phone}<span class="n2">2</span></a>` : ''}
@@ -5931,17 +5934,23 @@ function _cmRender(list) {
   groups.sort((a, b) => (b.conf - a.conf) || a.key.localeCompare(b.key));
   groups.forEach(g => g.pats.sort((a, b) => String(a['Appointment Date & Time'] || '').localeCompare(String(b['Appointment Date & Time'] || ''))));
   const d = k => new Date(k + 'T12:00:00');
-  const top = `<div class="cm-top"><span class="cm-title">📇 Call mode</span>
+  const tl = _cmLook() === 'timeline';
+  const top = `<div class="cm-top"><span class="cm-seg"><button class="${tl ? '' : 'on'}" onclick="_cmStyle('days')">Contacts</button><button class="${tl ? 'on' : ''}" onclick="_cmStyle('timeline')">Timeline</button></span>
     <span class="cm-count">${list.length} patient${list.length === 1 ? '' : 's'}</span><button class="cm-x" onclick="_cmSet('off')">✕ Cards</button></div>`;
   const chips = groups.map((g, i) => {
     if (g.key === 'Unknown') return `<button class="cm-chip" onclick="_cmJump('cmg${i}')">—<b>?</b></button>`;
     const x = d(g.key);
     return `<button class="cm-chip${g.key === today ? ' today' : ''}${g.conf ? '' : ' due'}" onclick="_cmJump('cmg${i}')">${esc(x.toLocaleDateString('en-CA', { weekday: 'short' }))}${g.conf ? '' : ' ·due'}<b>${x.getDate()}</b></button>`;
   }).join('');
+  if (!tl) return top + `<div class="cm-chips">${chips}</div><div class="cm-list">${groups.map((g, i) => {
+    const lbl = g.key === today ? 'Today' : g.key === 'Unknown' ? 'No date' : d(g.key).toLocaleDateString('en-CA', { weekday: 'short', day: 'numeric', month: 'short' });
+    const cls = g.key === today ? ' today' : (g.key < today && g.key !== 'Unknown') ? ' past' : '';
+    return `<div class="cm-grp" id="cmg${i}" data-conf="${g.conf ? 1 : 0}"><div class="cm-day${cls}"><span>${esc(lbl)}${g.conf ? ' · ✓ appt' : ' · due'}</span><span class="cm-n">${g.pats.length}</span></div>${g.pats.map((p, j) => _cmRow(p, g.conf && j > 0)).join('')}</div>`;
+  }).join('')}</div>`;
   return top + `<div class="cm-chips">${chips}</div><div class="cm-list">${groups.map((g, i) => {
     const x = d(g.key), past = g.key < today && g.key !== 'Unknown';
     const rail = g.key === 'Unknown' ? '<b>?</b>' : `${esc(x.toLocaleDateString('en-CA', { weekday: 'short' }))}<b>${x.getDate()}</b>${esc(x.toLocaleDateString('en-CA', { month: 'short' }))}${g.conf ? '' : '<i>due</i>'}`;
-    return `<div class="cm-tl" id="cmg${i}" data-conf="${g.conf ? 1 : 0}"><div class="cm-rail${g.key === today ? ' today' : past ? ' past' : ''}${g.conf ? '' : ' due'}"><div class="cm-rail-in">${rail}</div></div><div>${g.pats.map((p, j) => _cmRow(p, g.conf && j > 0)).join('')}</div></div>`;
+    return `<div class="cm-tl" id="cmg${i}"><div class="cm-rail${g.key === today ? ' today' : past ? ' past' : ''}${g.conf ? '' : ' due'}"><div class="cm-rail-in">${rail}</div></div><div class="cm-grp" data-conf="${g.conf ? 1 : 0}">${g.pats.map((p, j) => _cmRow(p, g.conf && j > 0)).join('')}</div></div>`;
   }).join('')}</div>`;
 }
 
@@ -5962,7 +5971,7 @@ async function _cmFillLegs(el) {
   const run = ++_cmLegRun;
   const alive = () => run === _cmLegRun && _callMode !== 'off' && el.isConnected;
   const byId = new Map(patients.map(p => [String(p.id), p]));
-  for (const g of el.querySelectorAll('.cm-tl[data-conf="1"]')) {
+  for (const g of el.querySelectorAll('.cm-grp[data-conf="1"]')) {
     const rows = [...g.querySelectorAll('.cm-row[data-pid]')];
     if (rows.length < 2) continue;
     const pts = [];
@@ -5995,7 +6004,7 @@ async function _cmFillLegs(el) {
     }
   }
 }
-window.toggleCallMode = toggleCallMode; window._cmSet = _cmSet; window._cmJump = _cmJump;
+window.toggleCallMode = toggleCallMode; window._cmSet = _cmSet; window._cmJump = _cmJump; window._cmStyle = _cmStyle;
 document.addEventListener('DOMContentLoaded', () => document.getElementById('cmBtn')?.classList.toggle('on', _callMode !== 'off'));
 
 // ══ Text the patient (bilingual SMS) — Nov 26, 2026 ══════════════════
