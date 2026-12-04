@@ -3298,7 +3298,7 @@ a:focus:not(:focus-visible) { outline: none; }
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <button onclick="switchView('patients');switchToTab('today')" style="padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer;text-align:left">📅 Today's List</button>
         <button onclick="switchView('patients');switchToTab('overdue')" style="padding:10px;border-radius:10px;border:1.5px solid rgba(224,90,90,.3);background:rgba(224,90,90,.06);font-size:12px;font-weight:600;color:var(--red);cursor:pointer;text-align:left">⚠️ Overdue</button>
-        <button onclick="switchView('reminders')" style="padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer;text-align:left">🔔 Reminders</button>
+        <button onclick="switchView('patients');_cmSet('on')" style="padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer;text-align:left">📇 Call mode</button>
         <button onclick="switchView('invoice')" style="padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer;text-align:left">🧾 Invoice</button>
       </div>
     </div>
@@ -3631,11 +3631,6 @@ a:focus:not(:focus-visible) { outline: none; }
   <button class="nav-btn active" data-view="patients" id="nav-patients" aria-label="Patients" title="Patients">
     <svg viewBox="0 0 24 24" class="line" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M17.8 14.6c1.8.6 3 2.4 3.4 5.4"/></svg>
     <span>Patients</span>
-  </button>
-  <button class="nav-btn" data-view="reminders" id="nav-reminders" aria-label="Reminders" title="Reminders">
-    <svg viewBox="0 0 24 24" class="line" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10.5a6 6 0 0 1 12 0c0 4 1.1 5.8 2 6.8H4c.9-1 2-2.8 2-6.8z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>
-    <span>Reminders</span>
-    <span class="nav-badge hidden" id="badge-reminders" style="background:var(--red)"></span>
   </button>
   <button class="nav-btn" data-view="invoice" id="nav-invoice" aria-label="Invoice" title="Invoice">
     <svg viewBox="0 0 24 24" class="line" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5h13v17l-2.2-1.3-2.2 1.3-2.1-1.3-2.1 1.3-2.2-1.3-2.2 1.3z"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/></svg>
@@ -4522,14 +4517,7 @@ function updateTabCounts() {
     if (c.overdue > 0) { badge.textContent = c.overdue; badge.classList.remove('hidden'); }
     else badge.classList.add('hidden');
   }
-  // Update reminder badge after every load
-  if (typeof updateReminderBadge === 'function') updateReminderBadge();
-  // If already on the Reminders tab, refresh its content too
-  if (typeof renderReminders === 'function' && typeof currentView !== 'undefined' && currentView === 'reminders') {
-    renderReminders();
-  }
-  // Sync reminders from Supabase in background (cross-device)
-  if (typeof syncRemindersFromSupabase === 'function') syncRemindersFromSupabase();
+  // (Reminders tab removed Dec 4, 2026 — Call mode replaces it)
 }
 
 function getFilteredPatients() {
@@ -6231,6 +6219,7 @@ const _debouncedRenderView    = _debounce(() => renderView(), 180);
 const _debouncedMirSearch     = _debounce(() => mirApplySearch(), 150);
 
 function switchView(view) {
+  if (view === 'reminders') view = 'patients';   // Reminders tab removed Dec 4, 2026
   currentView = view;
   const patientArea  = document.getElementById('mainContent');
   const dashView     = document.getElementById('dashView');
