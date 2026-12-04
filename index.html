@@ -4592,8 +4592,30 @@ function _vsReset() {
   _vsNextIdx  = 0;
 }
 
+// Keep your place when the list is redrawn in the background (coming back to the app, live sync):
+// the list draws in batches, so a redraw used to keep only the first batch and the page jumped up.
+let _listKey = '';
+function _listAnchor(el) {
+  const top = (document.getElementById('searchArea')?.getBoundingClientRect().bottom || 0) + 4;
+  for (const n of el.querySelectorAll('.patient-card[data-id], .date-sep')) {
+    const r = n.getBoundingClientRect();
+    if (r.bottom > top) return { id: n.dataset.id || null, sep: n.dataset.id ? null : n.querySelector('.date-sep__label')?.textContent, y: r.top };
+  }
+  return null;
+}
+function _findAnchor(el, a) {
+  if (a.id) return el.querySelector(`.patient-card[data-id="${CSS.escape(a.id)}"]`);
+  return [...el.querySelectorAll('.date-sep')].find(n => n.querySelector('.date-sep__label')?.textContent === a.sep) || null;
+}
 function renderPatientList() {
   const el = document.getElementById('mainContent');
+  const key = currentView + '|' + currentTab + '|' + (searchQuery || '');
+  const sameList = key === _listKey && window.scrollY > 0;
+  _listKey = key;
+  const keep = sameList ? {
+    anchor: _listAnchor(el),
+    expanded: [...el.querySelectorAll('.patient-card.expanded[data-id]')].map(c => c.dataset.id),
+  } : null;
 
   // ── Preserve open note areas before re-render ─────────────────────
   // When the real-time listener fires (e.g. another device updates the
@@ -4730,6 +4752,15 @@ function renderPatientList() {
   // ── Render first batch into DOM ──
   el.innerHTML = '';
   _vsRenderBatch(el); // _handleCardClick listener stays on el permanently
+
+  // Same tab redrawn while you were scrolled down: draw down to where you were, then put you back there
+  if (keep && keep.anchor) {
+    let a = _findAnchor(el, keep.anchor);
+    const allOpen = () => keep.expanded.every(id => el.querySelector(`.patient-card[data-id="${CSS.escape(id)}"]`));
+    while ((!a || !allOpen()) && _vsNextIdx < _vsSegments.length) { _vsRenderBatch(el); a = a || _findAnchor(el, keep.anchor); }
+    keep.expanded.forEach(id => el.querySelector(`.patient-card[data-id="${CSS.escape(id)}"]`)?.classList.add('expanded'));
+    if (a) window.scrollBy(0, a.getBoundingClientRect().top - keep.anchor.y);
+  }
 
   // ── Restore open note areas ────────────────────────────────────────
   // After re-render, reopen any note areas that were open before and
