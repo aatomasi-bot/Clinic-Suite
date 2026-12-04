@@ -1257,6 +1257,18 @@ body.mm-select .mm-bar { display: flex; }
 .cm-seg { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
 .cm-seg button { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
 .cm-seg button.on { background: var(--teal); color: #fff; }
+.cm-empty { text-align: center; padding: 34px 16px; font-size: 15px; font-weight: 800; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.cm-empty small { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.cm-res { display: flex; gap: 6px; padding: 8px 10px 0; }
+.cm-res button { flex: 1; border-radius: 10px; padding: 8px 4px; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+.cm-res .ok { border-color: color-mix(in srgb, #3D9A6B 55%, transparent); background: color-mix(in srgb, #3D9A6B 16%, var(--card)); color: #2E7D55; }
+.cm-res .na { border-color: color-mix(in srgb, #E05A5A 45%, transparent); background: color-mix(in srgb, #E05A5A 10%, var(--card)); color: #B23B3B; }
+.cm-res .tx { border-color: color-mix(in srgb, #7B68C8 45%, transparent); background: color-mix(in srgb, #7B68C8 12%, var(--card)); color: #5A48A8; }
+.cm-res button:active { transform: scale(.96); }
+.cm-who small .na { color: #C24848; font-weight: 800; }
+.cm-row.na-today .cm-who b { opacity: .62; }
+[data-theme="dark"] .cm-res .ok { color: #7FD3A4; } [data-theme="dark"] .cm-res .na, [data-theme="dark"] .cm-who small .na { color: #F08A8A; } [data-theme="dark"] .cm-res .tx { color: #B9AEF0; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .cm-res .ok { color: #7FD3A4; } html:not([data-theme="light"]) .cm-res .na, html:not([data-theme="light"]) .cm-who small .na { color: #F08A8A; } html:not([data-theme="light"]) .cm-res .tx { color: #B9AEF0; } }
 .cm-grp { min-width: 0; scroll-margin-top: calc(var(--cm-top, var(--search-area-h)) + 4px); }
 .cm-day { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: var(--cm-top, var(--search-area-h)); z-index: 2; }
 .cm-day.today { color: var(--teal-dark); }
@@ -2857,12 +2869,13 @@ a:focus:not(:focus-visible) { outline: none; }
 :root { --pill-gap: 12px; --pill-h: 60px; }
 .nav-btn svg.line { fill: none; stroke: currentColor; stroke-width: 1.7; }
 .nav-btn.active svg.line { stroke-width: 2; }
-#nav-dash{--k:#5B6CF0} #nav-patients{--k:#2D9C99} #nav-reminders{--k:#E39B22} #nav-invoice{--k:#2FA36B} #nav-report{--k:#9B5DE5}
+#nav-dash{--k:#5B6CF0} #nav-patients{--k:#2D9C99} #nav-invoice{--k:#2FA36B} #nav-report{--k:#9B5DE5}
 @media (max-width: 959px) {
   .bottom-nav {
     left: 14px; right: 14px;
     bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pill-gap));
-    max-width: 560px; margin: 0 auto;
+    /* 4 icons since the Reminders tab went (Dec 4, 2026): each keeps the width it had with 5, so the pill is 4/5 as wide, centred */
+    max-width: min(460px, calc((100vw - 40px) * .8 + 12px)); margin: 0 auto;
     height: var(--pill-h);
     padding: 0 6px;
     align-items: center;
@@ -3298,7 +3311,7 @@ a:focus:not(:focus-visible) { outline: none; }
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <button onclick="switchView('patients');switchToTab('today')" style="padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer;text-align:left">📅 Today's List</button>
         <button onclick="switchView('patients');switchToTab('overdue')" style="padding:10px;border-radius:10px;border:1.5px solid rgba(224,90,90,.3);background:rgba(224,90,90,.06);font-size:12px;font-weight:600;color:var(--red);cursor:pointer;text-align:left">⚠️ Overdue</button>
-        <button onclick="switchView('reminders')" style="padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer;text-align:left">🔔 Reminders</button>
+        <button onclick="switchView('patients');_cmSet('on')" style="padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer;text-align:left">📇 Call mode</button>
         <button onclick="switchView('invoice')" style="padding:10px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer;text-align:left">🧾 Invoice</button>
       </div>
     </div>
@@ -3631,11 +3644,6 @@ a:focus:not(:focus-visible) { outline: none; }
   <button class="nav-btn active" data-view="patients" id="nav-patients" aria-label="Patients" title="Patients">
     <svg viewBox="0 0 24 24" class="line" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M17.8 14.6c1.8.6 3 2.4 3.4 5.4"/></svg>
     <span>Patients</span>
-  </button>
-  <button class="nav-btn" data-view="reminders" id="nav-reminders" aria-label="Reminders" title="Reminders">
-    <svg viewBox="0 0 24 24" class="line" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10.5a6 6 0 0 1 12 0c0 4 1.1 5.8 2 6.8H4c.9-1 2-2.8 2-6.8z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>
-    <span>Reminders</span>
-    <span class="nav-badge hidden" id="badge-reminders" style="background:var(--red)"></span>
   </button>
   <button class="nav-btn" data-view="invoice" id="nav-invoice" aria-label="Invoice" title="Invoice">
     <svg viewBox="0 0 24 24" class="line" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5h13v17l-2.2-1.3-2.2 1.3-2.1-1.3-2.1 1.3-2.2-1.3-2.2 1.3z"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/></svg>
@@ -4522,14 +4530,7 @@ function updateTabCounts() {
     if (c.overdue > 0) { badge.textContent = c.overdue; badge.classList.remove('hidden'); }
     else badge.classList.add('hidden');
   }
-  // Update reminder badge after every load
-  if (typeof updateReminderBadge === 'function') updateReminderBadge();
-  // If already on the Reminders tab, refresh its content too
-  if (typeof renderReminders === 'function' && typeof currentView !== 'undefined' && currentView === 'reminders') {
-    renderReminders();
-  }
-  // Sync reminders from Supabase in background (cross-device)
-  if (typeof syncRemindersFromSupabase === 'function') syncRemindersFromSupabase();
+  // (Reminders tab removed Dec 4, 2026 — Call mode replaces it)
 }
 
 function getFilteredPatients() {
@@ -4712,7 +4713,7 @@ function renderPatientList() {
   const filtered = getFilteredPatients();
 
   // ── Empty state (unchanged) ──
-  if (!filtered.length) {
+  if (!filtered.length && _callMode === 'off') {   // Call mode draws its own empty message (and "To call" doesn't depend on the tab)
     _vsReset();
     const msgs = {
       today:    { icon:'📅', title:'No appointments today',        sub:'All clear for today.' },
@@ -5904,15 +5905,21 @@ function _cmRow(p, leg) {
   const tx = [...String(note).matchAll(/💬 Texted ([^(\n]+)/g)].pop();
   const ph1 = String(p['Phone 1'] || '').trim(), ph2 = String(p['Phone 2'] || '').trim();
   const tel = n => esc(n.replace(/[^\d+]/g, ''));
-  const sub = `<span class="cm-pill${time ? '' : ' none'}">${time ? esc(time) : 'no time'}</span> #${efn}${tx ? ` <span class="tx" title="Texted ${esc(tx[1].trim())}">💬<span class="d"> ${esc(tx[1].trim())}</span></span>` : ''}`;
-  return `<div class="cm-row${leg ? ' has-leg' : ''}" data-fnum="${efn}" data-pid="${esc(String(p.id))}">
+  const st = _cmCallState(p, note);
+  const sub = `<span class="cm-pill${time ? '' : ' none'}">${time ? esc(time) : 'no time'}</span> #${efn}${tx ? ` <span class="tx" title="Texted ${esc(tx[1].trim())}">💬<span class="d"> ${esc(tx[1].trim())}</span></span>` : ''}${st.na ? ` <span class="na" title="No answer ${st.na}×">📵${st.na > 1 ? st.na : ''}</span>` : ''}`;
+  return `<div class="cm-row${leg ? ' has-leg' : ''}${st.naToday ? ' na-today' : ''}" data-fnum="${efn}" data-pid="${esc(String(p.id))}">
     ${leg ? '<span class="cm-leg"></span>' : ''}
     <span class="cm-who"><b>${esc(name)}</b><small>${sub}</small></span>
-    ${ph1 ? `<a class="cm-btn cm-ph" href="tel:${tel(ph1)}" aria-label="Call phone 1" title="${esc(ph1)}">${_cmIcons.phone}</a>` : ''}
-    ${ph2 ? `<a class="cm-btn cm-ph" href="tel:${tel(ph2)}" aria-label="Call phone 2" title="${esc(ph2)}">${_cmIcons.phone}<span class="n2">2</span></a>` : ''}
+    ${ph1 ? `<a class="cm-btn cm-ph" href="tel:${tel(ph1)}" onclick="_cmAfterCall('${efn}')" aria-label="Call phone 1" title="${esc(ph1)}">${_cmIcons.phone}</a>` : ''}
+    ${ph2 ? `<a class="cm-btn cm-ph" href="tel:${tel(ph2)}" onclick="_cmAfterCall('${efn}')" aria-label="Call phone 2" title="${esc(ph2)}">${_cmIcons.phone}<span class="n2">2</span></a>` : ''}
     <button type="button" class="cm-btn cm-nt note-icon-btn-cm ${note.trim() ? 'has-note' : ''}" data-fnum="${efn}" aria-label="Quick note" onclick="event.stopPropagation();toggleNoteArea('${efn}')">${_cmIcons.note}</button>
   </div>
   <div class="quick-note-area" id="narea-${efn}">
+    <div class="cm-res">
+      <button type="button" class="ok" onclick="_cmResult('${efn}','ok')">✓ OK</button>
+      <button type="button" class="na" onclick="_cmResult('${efn}','na')">📵 No answer</button>
+      ${ph1 || ph2 ? `<button type="button" class="tx" onclick="openSmsModal(${esc(JSON.stringify(p.id))})">💬 Text</button>` : ''}
+    </div>
     <textarea placeholder="Quick note for ${esc(name)}…" oninput="onNoteInput('${efn}',this.value);this.closest('.quick-note-area').previousElementSibling.querySelector('.cm-nt')?.classList.toggle('has-note',!!this.value.trim())" onblur="onNoteInput('${efn}',this.value)">${esc(note)}</textarea>
     <div class="note-actions-row">
       <span class="note-char-count" id="note-cc-${efn}"></span>
@@ -5938,6 +5945,7 @@ function _cmRender(list) {
   const tl = _cmLook() === 'timeline';
   const top = `<div class="cm-top"><span class="cm-seg"><button class="${tl ? '' : 'on'}" onclick="_cmStyle('days')">Contacts</button><button class="${tl ? 'on' : ''}" onclick="_cmStyle('timeline')">Timeline</button></span>
     <span class="cm-count">${list.length} patient${list.length === 1 ? '' : 's'}</span><button class="cm-x" onclick="_cmSet('off')">✕ Cards</button></div>`;
+  if (!list.length) return top + `<div class="cm-empty">No patients on this tab.</div>`;
   const chips = groups.map((g, i) => {
     if (g.key === 'Unknown') return `<button class="cm-chip" onclick="_cmJump('cmg${i}')">—<b>?</b></button>`;
     const x = d(g.key);
@@ -5954,6 +5962,57 @@ function _cmRender(list) {
     return `<div class="cm-tl" id="cmg${i}"><div class="cm-rail${g.key === today ? ' today' : past ? ' past' : ''}${g.conf ? '' : ' due'}"><div class="cm-rail-in">${rail}</div></div><div class="cm-grp" data-conf="${g.conf ? 1 : 0}">${g.pats.map((p, j) => _cmRow(p, g.conf && j > 0)).join('')}</div></div>`;
   }).join('')}</div>`;
 }
+
+// ── Call results (Dec 4, 2026) — read from / written to the quick note, which stays the only record ──
+const CM_MON = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+const _cmIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function _cmDay(txt) {             // "4 Dec" → "2026-12-04" (a date ahead of tomorrow is last year's)
+  const m = /(\d{1,2})\s+([A-Za-z]{3})/.exec(txt || ''); if (!m || !(m[2].toLowerCase() in CM_MON)) return '';
+  const now = new Date(), d = new Date(now.getFullYear(), CM_MON[m[2].toLowerCase()], +m[1]);
+  if (d - now > 86400000) d.setFullYear(d.getFullYear() - 1);
+  return _cmIso(d);
+}
+function _cmCallState(p, note) {
+  if (note === undefined) { const fn = String(p['File Number'] || '').trim(); note = getQuickNote(fn) || p._confirmedNote || ''; }
+  note = String(note || '');
+  const today = todayStr(), wk = _cmIso(new Date(Date.now() - 7 * 86400000));
+  const days = re => [...note.matchAll(re)].map(m => _cmDay(m[1])).filter(Boolean);
+  const done = days(/(?:📞 OK|💬 Texted) (\d{1,2} [A-Za-z]{3})/g).some(d => d >= wk);
+  const na = days(/📵 No answer (\d{1,2} [A-Za-z]{3})/g);
+  return { ok: /\d{1,2}[:.]\d{2}\s*[-–]\s*\d{1,2}[:.]\d{2}\s*,?\s*ok\b/i.test(note), done,
+           na: na.filter(d => d >= wk).length, naToday: na.includes(today) };
+}
+// Tapping a phone: the call starts, and the result buttons are waiting under the row when you come back
+function _cmAfterCall(fn) {
+  const a = document.getElementById('narea-' + fn); if (!a || a.classList.contains('open')) return;
+  document.querySelectorAll('.quick-note-area.open').forEach(x => x.classList.remove('open'));
+  a.classList.add('open');
+}
+// One tap after the call → a line in the quick note (saved right away)
+//  ✓ OK: visit time known and no slot yet → "08:30-10:30, OK" at the top (as before); otherwise "📞 OK 4 Dec"
+//  📵 No answer: "📵 No answer 4 Dec"
+function _cmResult(fn, kind) {
+  const p = patients.find(x => String(x['File Number'] || '').trim() === fn); if (!p) return;
+  const day = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const cur = String(getQuickNote(fn) || p._confirmedNote || '').replace(/\s+$/, '');
+  let val, msg;
+  if (kind === 'ok') {
+    const conf = !!(p['Appointment Confirmed'] && p['Appointment Date & Time']);
+    const t = conf ? (/T(\d{2}:\d{2})/.exec(p['Appointment Date & Time']) || [])[1] : '';
+    const win = t && !_smsNoteSlot(cur) ? `${t}-${_smsHHMM(_smsMin(t) + 120)}, OK` : '';   // 2-hour slot, like before
+    if (win) { val = win + (cur ? '\n' + cur : ''); msg = `"${win}" added to the note`; }
+    else { val = (cur ? cur + '\n' : '') + `📞 OK ${day}`; msg = 'OK — added to the note'; }
+  } else {
+    val = (cur ? cur + '\n' : '') + `📵 No answer ${day}`; msg = 'No answer — added to the note';
+  }
+  onNoteInput(fn, val);
+  clearTimeout(_noteTimer); _saveNoteDB(fn, val.trim());
+  document.querySelectorAll('.quick-note-area.open').forEach(x => x.classList.remove('open'));
+  toast(`${_smsFull(p['Patient Name']) || '#' + fn}: ${msg}`, kind === 'ok' ? 'success' : 'warning', kind === 'ok' ? '✓' : '📵');
+  _listKey = '';
+  renderPatientList();
+}
+window._cmResult = _cmResult; window._cmAfterCall = _cmAfterCall;
 
 // ── Drive between visits (estimate) ──
 // On an appointment day, each patient after the first shows the drive from the one before:
@@ -6231,6 +6290,7 @@ const _debouncedRenderView    = _debounce(() => renderView(), 180);
 const _debouncedMirSearch     = _debounce(() => mirApplySearch(), 150);
 
 function switchView(view) {
+  if (view === 'reminders') view = 'patients';   // Reminders tab removed Dec 4, 2026
   currentView = view;
   const patientArea  = document.getElementById('mainContent');
   const dashView     = document.getElementById('dashView');
@@ -11562,7 +11622,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Nav
   document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
-    btn.addEventListener('click', () => switchView(btn.dataset.view));
+    btn.addEventListener('click', () => {
+      switchView(btn.dataset.view);
+    });
   });
   // nav-new removed — patients added via PDF / Apple Notes in drawer
 
