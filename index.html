@@ -876,41 +876,9 @@ input, select, textarea { font: inherit; }
   gap: 0.5rem;
 }
 
-
 /* ── Reminders — two group layout ──────────────────────────── */
-.rem-group-title {
-  font-size: 10px; font-weight: 800; text-transform: uppercase;
-  letter-spacing: .7px; color: var(--text-3); padding: 8px 2px 5px;
-  display: flex; align-items: center; gap: 5px;
-}
-.rem-group-badge {
-  background: var(--red); color: #fff; border-radius: 10px;
-  padding: 1px 6px; font-size: 9px; font-weight: 800;
-}
-.rem-group-badge.confirm { background: var(--amber); color: var(--navy); }
 
 /* ── Reminder cards ─────────────────────────────────────────── */
-
-.rem-btn {
-  flex: 1; min-width: 70px; padding: 7px 10px; border-radius: 8px;
-  border: 1.5px solid var(--border); background: var(--card);
-  font-size: 11px; font-weight: 700; cursor: pointer;
-  transition: all .15s; white-space: nowrap;
-}
-.rem-btn:active { transform: scale(.95); }
-.rem-btn--called   { background: var(--teal);  color: #fff; border-color: var(--teal); }
-.rem-btn--accepted { background: var(--green); color: #fff; border-color: var(--green); }
-.rem-btn--declined { background: var(--red);   color: #fff; border-color: var(--red); }
-.rem-btn--no-answer { border-color: var(--amber); color: var(--amber); }
-.rem-btn--snooze   { border-color: var(--text-3); color: var(--text-3); }
-.rem-btn--view     { border-color: var(--navy); color: var(--navy); }
-.rem-status-badge {
-  display: inline-flex; align-items: center; gap: 4px;
-  border-radius: 20px; padding: 2px 9px; font-size: 10px; font-weight: 700; margin-left: auto;
-}
-.rem-status-badge.no-answer { background: rgba(233,162,58,.15); color: #7A5200; }
-.rem-status-badge.snoozed   { background: rgba(120,120,120,.12); color: var(--text-3); }
-.rem-status-badge.declined  { background: rgba(192,57,43,.12); color: var(--red); }
 
 /* ── Acceptance inline form ─────────────────────────────────── */
 .accept-form {
@@ -952,16 +920,6 @@ input, select, textarea { font: inherit; }
 .snooze-opt:hover { border-color: var(--teal); color: var(--teal); }
 
 /* ── Reminder view scroll ───────────────────────────────────── */
-/* first #reminderView definition removed — authoritative one below */
-.reminder-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 12px 4px 4px; position: sticky; top: 0;
-  background: var(--bg); z-index: 2;
-}
-.reminder-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-.rem-empty { text-align: center; padding: 60px 20px; color: var(--text-3); font-size: 14px; }
-.rem-empty-icon { font-size: 48px; margin-bottom: 12px; }
-[data-theme="dark"] .rem-card { background: var(--card); }
 
 /* ── When nav is hidden: expand fixed views + remove blank strip ────
    Chrome supports :has() fully. When .bottom-nav has .nav-hidden,
@@ -969,10 +927,6 @@ input, select, textarea { font: inherit; }
    in sync with the nav's 0.28s slide-out animation.           ── */
 body:has(.bottom-nav.nav-hidden) {
   padding-bottom: 0.5rem !important;
-}
-body:has(.bottom-nav.nav-hidden) #reminderView {
-  bottom: 0 !important;
-  padding-bottom: 16px;
 }
 
 /* ── Reminder action buttons — always 2 rows, no media query needed ── */
@@ -994,101 +948,11 @@ body:has(.bottom-nav.nav-hidden) #reminderView {
 .search-input-wrap input:focus { background: rgba(255,255,255,.2); }
 
 /* ── Reminders view ─────────────────────────────────────────── */
-#reminderView {
-  padding: 12px 12px calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 12px);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  position: fixed;
-  top: var(--header-h);
-  left: 0; right: 0;
-  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
-  transition: bottom 0.28s cubic-bezier(0.4, 0, 0.6, 1),
-              padding-bottom 0.28s cubic-bezier(0.4, 0, 0.6, 1);
-}
-.reminder-header {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 14px;
-}
-.reminder-title {
-  font-size: 16px; font-weight: 800; color: var(--text);
-  display: flex; align-items: center; gap: 8px;
-}
-.rem-empty {
-  text-align: center; padding: 60px 20px;
-  color: var(--text-3); font-size: 14px;
-}
-.rem-empty-icon { font-size: 48px; margin-bottom: 12px; }
+
 /* ── Reminder card — compact design ─────────────────────────── */
-.rem-card {
-  background: var(--card); border: 1.5px solid var(--border);
-  border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
-  border-left: 3px solid var(--teal); transition: box-shadow .15s;
-  position: relative; /* needed for route-order badge absolute positioning */
-}
-.rem-card.status-no-answer { border-left-color: var(--amber); }
-.rem-card.status-snoozed   { opacity: .6; border-left-color: var(--text-3); }
-.rem-card.status-declined  { border-left-color: var(--red); background: rgba(192,57,43,.03); }
-.rem-card.needs-confirm    { border-left-color: var(--amber); }
-.rem-card-head {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 7px;
-}
-.rem-avatar {
-  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: 11px; color: #fff;
-  background: linear-gradient(135deg,var(--teal),var(--teal-dark));
-}
-.rem-avatar.amber { background: linear-gradient(135deg,var(--amber),#B37A20); }
-.rem-name  { font-weight: 700; font-size: 13px; line-height: 1.2; }
-.rem-file  { font-size: 10px; color: var(--teal-dark); font-weight: 600; }
-.rem-meta  { font-size: 10px; color: var(--text-3); margin-top: 1px; }
-.rem-appt-time {
-  font-size: 11px; font-weight: 700; color: var(--amber);
-  background: rgba(233,162,58,.12); border-radius: 5px;
-  padding: 1px 7px; margin-top: 3px; display: inline-block;
-}
-.rem-phone-row { display: flex; gap: 6px; flex-wrap: nowrap; margin-bottom: 7px; overflow: hidden; }
-.rem-phone-btn {
-  display: inline-flex; align-items: center; gap: 3px; flex: 1;
-  background: rgba(45,140,138,.08); border: 1px solid rgba(45,140,138,.25);
-  border-radius: 20px; padding: 4px 8px; font-size: 11px; font-weight: 600;
-  color: var(--teal-dark); cursor: pointer; text-decoration: none;
-  transition: background .15s; min-width: 0; overflow: hidden;
-  white-space: nowrap; text-overflow: ellipsis;
-}
-.rem-phone-btn:hover { background: rgba(45,140,138,.18); }
-.rem-actions { display: flex; gap: 4px; }   /* all buttons in one row */
-.rem-btn {
-  flex: 1; min-width: 0; padding: 7px 2px; border-radius: 7px;
-  border: 1.5px solid var(--border); background: var(--card);
-  font-size: 11px; font-weight: 700; cursor: pointer;
-  transition: all .15s; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis; color: var(--text);
-}
-.rem-btn:active { transform: scale(.97); }
-/* ALL variants MUST come after .rem-btn to win the cascade */
-.rem-btn--called    { background: var(--teal);  color: #fff !important; border-color: var(--teal); }
-.rem-btn--accepted  { background: var(--green); color: #fff !important; border-color: var(--green); }
-.rem-btn--declined  { background: var(--red);   color: #fff !important; border-color: var(--red); }
-.rem-btn--cancel    { border-color: var(--text-3); color: var(--text-3); }
-.rem-btn--no-answer { border-color: var(--amber); color: var(--amber); }
-.rem-btn--snooze    { border-color: var(--text-3); color: var(--text-3); }
-.rem-btn--view      { border-color: var(--navy);   color: var(--navy); }
-.rem-status-badge {
-  display: inline-flex; align-items: center; gap: 4px;
-  border-radius: 20px; padding: 2px 9px; font-size: 10px; font-weight: 700;
-  margin-left: auto;
-}
-.rem-status-badge.no-answer { background: rgba(233,162,58,.15); color: #7A5200; }
-.rem-status-badge.snoozed   { background: rgba(120,120,120,.12); color: var(--text-3); }
-.rem-status-badge.declined  { background: rgba(224,90,90,.12); color: var(--red); }
+
 /* Dark mode text contrast for reminder cards */
-[data-theme="dark"] .rem-name        { color: #FFFFFF; }
-[data-theme="dark"] .rem-file        { color: var(--teal-2); }
-[data-theme="dark"] .rem-meta        { color: var(--text-2); }
-[data-theme="dark"] .rem-appt-time   { background: rgba(217,119,6,.2); color: #FBBF24; }
-[data-theme="dark"] .rem-btn--view   { color: var(--teal-2); border-color: var(--teal-2); }
-[data-theme="dark"] .rem-btn--cancel { color: var(--text-2); border-color: var(--text-3); }
+
 [data-theme="dark"] .accept-form     { background: rgba(61,154,107,.1); border-color: rgba(61,154,107,.3); }
 .snooze-picker {
   display: none; flex-wrap: wrap; gap: 4px; margin-top: 6px;
@@ -1101,8 +965,7 @@ body:has(.bottom-nav.nav-hidden) #reminderView {
   cursor: pointer; transition: all .15s;
 }
 .snooze-opt:hover { border-color: var(--teal); color: var(--teal); }
-[data-theme="dark"] .rem-card { background: var(--card); }
-[data-theme="dark"] .rem-btn--view { color: var(--teal2); border-color: var(--teal2); }
+
 .action-circle {
   width: 2.25rem;
   height: 2.25rem;
@@ -1452,20 +1315,7 @@ body.mm-select .mm-bar { display: flex; }
 .card-btn--move { color: var(--green); border-color: #B6DFC8; background: linear-gradient(135deg, #fff, var(--green-bg)); }
 .card-btn--delete { color: var(--red); border-color: #F0C0C0; background: linear-gradient(135deg, #fff, var(--red-bg)); }
 
-
 /* ── REPORT TABS ── */
-.rpt-tab {
-  padding: 8px 16px; border-radius: var(--radius-sm);
-  border: 1.5px solid var(--border); background: var(--card);
-  font-size: 12px; font-weight: 600; color: var(--text-2);
-  cursor: pointer; transition: all var(--transition);
-}
-.rpt-tab:hover { border-color: var(--teal); color: var(--teal-dark); }
-.rpt-tab--active {
-  background: linear-gradient(135deg, var(--teal), var(--teal-dark));
-  color: #fff; border-color: var(--teal-dark);
-  box-shadow: 0 2px 8px rgba(45,140,138,0.3);
-}
 
 /* ========== EMPTY STATE ========== */
 .empty-state {
@@ -1580,7 +1430,7 @@ body.mm-select .mm-bar { display: flex; }
 }
 
 /* ========== DASHBOARD VIEW ========== */
-#dashView { padding: 0.75rem; margin-top: var(--search-area-h); }
+#dashView { padding: 0.75rem; margin-top: 4px; }   /* the search bar is hidden on the Dashboard — no gap for it (Dec 6, 2026) */
 .stats-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1730,22 +1580,7 @@ stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 
 /* ========== REPORT VIEW ========== */
 #reportView { padding: 0.75rem; margin-top: 4px; }   /* the search bar is hidden on Reports — no gap for it (Dec 6, 2026) */
-.report-controls {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 0.875rem;
-  border: 1.5px solid var(--border);
-  margin-bottom: 0.75rem;
-  box-shadow: var(--shadow);
-}
-.report-controls h3 {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--text-2);
-  margin-bottom: 0.75rem;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-}
+
 .form-row { margin-bottom: 0.625rem; }
 .form-label {
   display: block;
@@ -1772,18 +1607,7 @@ stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
   background: #fff;
   box-shadow: 0 0 0 3px rgba(45,140,138,0.18), 0 1px 4px rgba(45,140,138,.12);
 }
-.quick-report-btns { display: flex; gap: 0.375rem; flex-wrap: wrap; margin-bottom: 0.625rem; }
-.quick-report-btn {
-  padding: 0.375rem 0.75rem;
-  border-radius: 1.25rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  background: var(--teal-light);
-  color: var(--teal-dark);
-  border: 1px solid rgba(45,140,138,0.4);
-  transition: all var(--transition);
-}
-.quick-report-btn:hover { background: linear-gradient(135deg, #D0EEEE, var(--teal-light)); transform: translateY(-1px); }
+
 .run-report-btn {
   width: 100%;
   padding: 0.6875rem;
@@ -1797,21 +1621,6 @@ stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 }
 .run-report-btn:hover { box-shadow: 0 4px 14px rgba(45,140,138,0.45); transform: translateY(-1px); }
 .run-report-btn:active { background: var(--teal-dark); transform: translateY(0); }
-.report-item {
-  background: linear-gradient(135deg, #fff, var(--bg));
-  border-radius: var(--radius-sm);
-  padding: 0.75rem 0.875rem;
-  border: 1px solid var(--border);
-  margin-bottom: 0.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  cursor: pointer;
-  transition: all var(--transition);
-}
-.report-item:hover { transform: translateY(-1px); box-shadow: var(--shadow); border-color: #B2DADA; }
-.report-item__name { font-size: 0.875rem; font-weight: 700; }
-.report-item__detail { font-size: 0.75rem; color: var(--text-2); margin-top: 2px; }
 
 /* ========== DRAWER / BACKDROP ========== */
 .drawer-backdrop {
@@ -1983,7 +1792,7 @@ stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 /* Stack 2-col layouts on narrow mobile */
 @media (max-width: 420px) {
   .form-row-2 { grid-template-columns: 1fr !important; }
-  #rptControlsCustom .form-row-2 { grid-template-columns: 1fr !important; }
+
 }
 .form-group textarea { resize: vertical; min-height: 4.375rem; }
 .form-section-title {
@@ -2358,18 +2167,7 @@ stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
   body.view-patients #mainContent { display: block !important; }
 
   /* Reminder view — desktop grid */
-  #reminderView {
-    grid-column: 2; grid-row: 2 / 4;
-    overflow-y: auto; height: calc(100vh - var(--header-h));
-    padding-bottom: 1.5rem;
-    position: static; top: auto; left: auto; right: auto; bottom: auto;
-  }
-  #reminderView.hidden { display: none !important; }
-  body.view-reminders #mainContent,
-  body.view-reminders #dashView,
-  body.view-reminders #invoiceView,
-  body.view-reminders #reportView  { display: none !important; }
-  body.view-reminders #reminderView { display: block !important; }
+
   #searchArea { position: relative; }
 
 } /* end @media 960px */
@@ -2389,7 +2187,6 @@ stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 
 /* Safe area already built into .bottom-nav height and padding-bottom above */
 
-  
 /* ══════ DARK MODE ══════ */
 /* Auto: follows device setting */
 @media (prefers-color-scheme: dark) {
@@ -2413,7 +2210,7 @@ stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
   html:not([data-theme="light"]) .form-control { background:#263146 !important; border-color:#2A3A55 !important; color:#E2E8F0 !important; }
   html:not([data-theme="light"]) .tabs,html:not([data-theme="light"]) .search-bar { background:linear-gradient(90deg,#0A1020,#111827) !important; }
   html:not([data-theme="light"]) .stat-card { background:linear-gradient(135deg,#1A2335,#1E2A40) !important; border-color:#2A3A55 !important; }
-  html:not([data-theme="light"]) .dose-chart,html:not([data-theme="light"]) .quick-actions,html:not([data-theme="light"]) .report-controls { background:#1A2335 !important; border-color:#2A3A55 !important; }
+  html:not([data-theme="light"]) .dose-chart,html:not([data-theme="light"]) .quick-actions { background:#1A2335 !important; border-color:#2A3A55 !important; }
   html:not([data-theme="light"]) .card-btn { background:#1E2A40 !important; border-color:#2A3A55 !important; }
   html:not([data-theme="light"]) .quick-action-btn { background:linear-gradient(135deg,#1A2335,#1E2A40) !important; border-color:#2A3A55 !important; }
   html:not([data-theme="light"]) .date-sep__badge { background:#263146 !important; }
@@ -2449,12 +2246,12 @@ stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 [data-theme="dark"] .stat-card--teal  { background:linear-gradient(135deg,#1A2335,#0D2B2A) !important; }
 [data-theme="dark"] .stat-card--orange{ background:linear-gradient(135deg,#1A2335,#2A1A08) !important; }
 [data-theme="dark"] .stat-card--red   { background:linear-gradient(135deg,#1A2335,#2A0F0F) !important; }
-[data-theme="dark"] .dose-chart,[data-theme="dark"] .quick-actions,[data-theme="dark"] .report-controls { background:#1A2335 !important; border-color:#2A3A55 !important; }
+[data-theme="dark"] .dose-chart,[data-theme="dark"] .quick-actions { background:#1A2335 !important; border-color:#2A3A55 !important; }
 [data-theme="dark"] .card-btn { background:#1E2A40 !important; border-color:#2A3A55 !important; }
 [data-theme="dark"] .card-flag-strip { background:rgba(186,119,23,.12) !important; color:#EF9F27 !important; border-left-color:#BA7517 !important; }
 [data-theme="dark"] .quick-action-btn { background:linear-gradient(135deg,#1A2335,#1E2A40) !important; border-color:#2A3A55 !important; }
 [data-theme="dark"] .date-sep__badge { background:#263146 !important; }
-[data-theme="dark"] .report-item { background:linear-gradient(135deg,#1A2335,#1E2A40) !important; border-color:#2A3A55 !important; }
+
 [data-theme="dark"] .inj-info-box { background:linear-gradient(135deg,#0D2B2A,#112828) !important; }
 [data-theme="dark"] .drawer-btn { background:#1E2A40 !important; border-color:#2A3A55 !important; color:var(--text) !important; }
 [data-theme="dark"] .tab-btn { background:rgba(255,255,255,.04) !important; }
@@ -2474,22 +2271,9 @@ body, .patient-card, .card-expanded, .bottom-nav, .modal, .drawer,
   transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease !important;
 }
 
-
 /* ── Additional dark mode fixes ── */
-/* Quick report buttons in dark mode */
-[data-theme="dark"] .quick-report-btn,
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]) .quick-report-btn {
-    background: rgba(45,140,138,0.18) !important;
-    color: #5ECECE !important;
-    border-color: rgba(45,140,138,0.4) !important;
-  }
-}
-[data-theme="dark"] .quick-report-btn { background:rgba(45,140,138,.18) !important; color:#5ECECE !important; border-color:rgba(45,140,138,.4) !important; }
 
 /* Report tab buttons */
-[data-theme="dark"] .rpt-tab { background:var(--card) !important; color:var(--text-2) !important; border-color:var(--border) !important; }
-[data-theme="dark"] .rpt-tab--active { background:linear-gradient(135deg,var(--teal),var(--teal-dark)) !important; color:#fff !important; }
 
 /* Dose badge and confirmed badge */
 [data-theme="dark"] .card-dose-badge { background:rgba(45,140,138,.2) !important; color:#5ECECE !important; border-color:rgba(45,140,138,.35) !important; }
@@ -2499,7 +2283,6 @@ body, .patient-card, .card-expanded, .bottom-nav, .modal, .drawer,
 [data-theme="dark"] span[style*="#F0EEF9"] { background:rgba(91,72,160,.25) !important; color:#B0A0E8 !important; }
 
 /* Report export bar */
-[data-theme="dark"] #reportExportBar { background:var(--card) !important; border-color:var(--border) !important; }
 
 /* Date separator badge */
 [data-theme="dark"] .date-sep__label { color:var(--text-3) !important; }
@@ -2514,14 +2297,12 @@ body, .patient-card, .card-expanded, .bottom-nav, .modal, .drawer,
 
 /* Media query equivalents */
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]) .rpt-tab { background:var(--card) !important; color:var(--text-2) !important; border-color:var(--border) !important; }
-  html:not([data-theme="light"]) .rpt-tab--active { background:linear-gradient(135deg,var(--teal),var(--teal-dark)) !important; color:#fff !important; }
+
   html:not([data-theme="light"]) .card-dose-badge { background:rgba(45,140,138,.2) !important; color:#5ECECE !important; border-color:rgba(45,140,138,.35) !important; }
   html:not([data-theme="light"]) .confirmed-badge  { background:rgba(45,140,138,.2) !important; color:#5ECECE !important; border-color:rgba(45,140,138,.35) !important; }
   html:not([data-theme="light"]) .form-control { background:var(--card) !important; color:var(--text) !important; border-color:var(--border) !important; }
-  html:not([data-theme="light"]) .quick-report-btn { background:rgba(45,140,138,.18) !important; color:#5ECECE !important; border-color:rgba(45,140,138,.4) !important; }
-}
 
+}
 
 /* ── DATE INPUT MOBILE FIXES ── */
 /* Prevent date inputs from overflowing their containers on iOS */
@@ -2541,9 +2322,7 @@ input[type="datetime-local"] {
   .form-row-2 {
     grid-template-columns: 1fr !important;
   }
-  .report-controls {
-    overflow: hidden;  /* prevent any child from escaping card boundary */
-  }
+
   #reportView {
     overflow-x: hidden;
   }
@@ -2581,7 +2360,6 @@ input[type="datetime-local"] {
   html:not([data-theme="light"]) .action-circle--map   { background:rgba(45,140,138,.12) !important; border-color:rgba(45,140,138,.35) !important; color:var(--teal) !important; }
   html:not([data-theme="light"]) .phone-link { color:#5ECECE !important; }
 }
-
 
 /* ══ LOGIN SCREEN ══ */
 #loginScreen {
@@ -2662,7 +2440,6 @@ input[type="datetime-local"] {
   font-size: 11px; color: rgba(255,255,255,0.3);
 }
 
-
 /* ── Quick Notes ── */
 .note-icon-btn {
   width: 32px; height: 32px; min-width: 44px; min-height: 44px;
@@ -2729,7 +2506,6 @@ input[type="datetime-local"] {
 }
 .record-all-link:hover { opacity: 1; }
 
-
 /* ── Drawer dark mode: all gradients removed ── */
 [data-theme="dark"] .drawer-section { background: var(--card) !important; }
 [data-theme="dark"] .drawer-btn:hover { background: rgba(45,140,138,0.15) !important; border-color: var(--teal) !important; color: var(--teal) !important; }
@@ -2789,41 +2565,22 @@ a:focus:not(:focus-visible) { outline: none; }
    OCEAN BLUE  #135c84 — professional clinical blue
    ════════════════════════════════════════════════ */
 
-
-
-
 /* ════════════════════════════════════════════════
    MIDNIGHT NAVY  #213a5c — deep corporate
    ════════════════════════════════════════════════ */
 
-
-
-
 /* ════════════════════════════════════════════════
    FOREST SAGE  #455b55 — calming healthcare green
    ════════════════════════════════════════════════ */
-
-
-
-
 
 /* ════════════════════════════════════════════════════════
    DARK MODE + THEME: prevent light teal-light bleeding
    Higher specificity (0-2-1) beats body.theme-X (0-1-1)
    ════════════════════════════════════════════════════════ */
 
-
-
-
-
-
-
-
 /* ════════════════════════════════════════════════
    BURNT SIENNA  #a3512f — warm earthy clinical
    ════════════════════════════════════════════════ */
-
-
 
 @media(min-width:960px){
   body.theme-sienna #searchArea,
@@ -2834,8 +2591,6 @@ a:focus:not(:focus-visible) { outline: none; }
    GOLDEN SAND  #d2a665 — warm premium gold
    ════════════════════════════════════════════════ */
 
-
-
 @media(min-width:960px){
   body.theme-gold #searchArea,
   body.theme-gold .header { background:linear-gradient(180deg,#1e160a,#2e2010) !important; }
@@ -2845,15 +2600,12 @@ a:focus:not(:focus-visible) { outline: none; }
    EMERALD  #009f8b — vibrant modern teal
    ════════════════════════════════════════════════ */
 
-
-
 @media(min-width:960px){
   body.theme-emerald #searchArea,
   body.theme-emerald .header { background:linear-gradient(180deg,#002a25,#003d36) !important; }
 }
 
 /* Theme persistence */
-
 
 /* Theme swatches */
 .theme-swatches { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px 0 2px; }
@@ -2876,7 +2628,6 @@ a:focus:not(:focus-visible) { outline: none; }
   text-transform: uppercase; letter-spacing: .3px;
 }
 
-
 /* ── Route Scheduler button — explicit bg per theme/mode ── */
 .drawer-scheduler-btn { background: var(--teal-light); }
 
@@ -2888,7 +2639,6 @@ a:focus:not(:focus-visible) { outline: none; }
 [data-theme="dark"] body.theme-sienna  .drawer-scheduler-btn  { background: rgba(163,81,47,.15)   !important; }
 [data-theme="dark"] body.theme-gold    .drawer-scheduler-btn  { background: rgba(184,134,58,.15)  !important; }
 [data-theme="dark"] body.theme-emerald .drawer-scheduler-btn  { background: rgba(0,159,139,.15)   !important; }
-
 
 /* ════════════════════════════════════════════════════════════
    DESKTOP THEME — driven entirely by CSS vars set via JS
@@ -2912,7 +2662,6 @@ a:focus:not(:focus-visible) { outline: none; }
   }
 }
 
-
 /* ═══════════════════════════════════════════════════════════════
    DESKTOP LAYOUT — token-driven, no hardcoded theme values
    --navy set per-theme by JS engine via setProperty on :root
@@ -2927,7 +2676,6 @@ a:focus:not(:focus-visible) { outline: none; }
    No overrides needed here. */
 .drawer-scheduler-btn { background: var(--teal-light) !important; }
 
-
 /* ── PDF Drag & Drop ── */
 .pdf-drop-overlay{position:fixed;inset:0;background:rgba(45,140,138,.18);backdrop-filter:blur(2px);z-index:9998;display:none;align-items:center;justify-content:center;border:4px dashed var(--teal)}
 .pdf-drop-overlay.active{display:flex}
@@ -2935,7 +2683,6 @@ a:focus:not(:focus-visible) { outline: none; }
 .pdf-drop-inner .di{font-size:52px;margin-bottom:8px}
 .pdf-drop-inner p{font-size:16px;font-weight:800;color:var(--teal-dark)}
 .pdf-drop-inner small{font-size:12px;color:var(--text-2)}
-
 
 /* ════════════════════════════════════════════════
    FLOATING PILL NAV (mobile/tablet < 960px)
@@ -2989,7 +2736,7 @@ a:focus:not(:focus-visible) { outline: none; }
   .nav-btn.active::before { opacity: 1; transform: scale(1); }
   .nav-badge { top: .5rem; width: auto; min-width: 1.15rem; height: 1.15rem; padding: 0 .28rem; border-radius: 999px; right: auto; left: calc(50% + .45rem); border-color: rgba(255,255,255,.95); box-shadow: 0 2px 6px rgba(0,0,0,.18); }
   /* content clears the floating pill */
-  #reminderView { bottom: 0; padding-bottom: calc(var(--pill-h) + var(--pill-gap) + env(safe-area-inset-bottom, 0px) + 14px); }
+
   body { padding-bottom: calc(var(--pill-h) + var(--pill-gap) + env(safe-area-inset-bottom, 0px) + 1rem); }
 }
 /* dark */
@@ -3290,11 +3037,6 @@ a:focus:not(:focus-visible) { outline: none; }
 
 <!-- PATIENT LIST -->
 <div id="mainContent"></div>
-
-<!-- REMINDERS VIEW -->
-<div id="reminderView" class="hidden">
-  <div id="reminderContent"></div>
-</div>
 
 <!-- DASHBOARD -->
 <div id="dashView" class="hidden">
@@ -6118,7 +5860,6 @@ function _debounce(fn, delay) {
   };
 }
 const _debouncedRenderView    = _debounce(() => renderView(), 180);
-const _debouncedMirSearch     = _debounce(() => mirApplySearch(), 150);
 
 function switchView(view) {
   if (view === 'reminders') view = 'patients';   // Reminders tab removed Dec 4, 2026
@@ -6127,7 +5868,6 @@ function switchView(view) {
   const dashView     = document.getElementById('dashView');
   const reportView   = document.getElementById('reportView');
   const invoiceView  = document.getElementById('invoiceView');
-  const reminderView = document.getElementById('reminderView');
   const searchArea   = document.getElementById('searchArea');
 
   document.body.classList.remove('view-patients','view-dash','view-report','view-invoice','view-reminders');
@@ -6137,7 +5877,6 @@ function switchView(view) {
   dashView.classList.add('hidden');
   reportView.classList.add('hidden');
   invoiceView.classList.add('hidden');
-  reminderView.classList.add('hidden');
 
   document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.classList.remove('active'));
   document.getElementById('nav-'+view)?.classList.add('active');
@@ -6154,10 +5893,6 @@ function switchView(view) {
     invoiceView.classList.remove('hidden');
     searchArea.classList.add('hidden');
     renderInvoiceView();
-  } else if (view === 'reminders') {
-    reminderView.classList.remove('hidden');
-    searchArea.classList.add('hidden');
-    renderReminders();
   } else {
     patientArea.classList.remove('hidden');
     searchArea.classList.remove('hidden');
@@ -6170,672 +5905,6 @@ function switchToTab(tab) {
     b.classList.toggle('active', b.dataset.tab === tab);
   });
   switchView('patients');
-}
-
-// ========== REPORT ==========
-// ── REPORT MODULE ──────────────────────────────────────────────────
-
-let _reportTab = 'daily';
-
-function switchReportTab(tab) {
-  _reportTab = tab;
-  ['daily','monthly','custom','nextmonth','mireview','confirmed','addresses'].forEach(t => {
-    document.getElementById('rptControls' + t.charAt(0).toUpperCase() + t.slice(1))
-      .classList.toggle('hidden', t !== tab);
-    document.getElementById('rptTab' + t.charAt(0).toUpperCase() + t.slice(1))
-      .classList.toggle('rpt-tab--active', t === tab);
-  });
-  document.getElementById('reportOutput').innerHTML = '';
-  const _eb = document.getElementById('reportExportBar');
-  if (_eb) { _eb.style.display = ''; _eb.classList.add('hidden'); }
-  window._lastReport = null;
-}
-
-// ── DAILY REPORT ──
-function generateDailyReport() {
-  const date   = document.getElementById('rptDailyDate').value;
-  const status = document.getElementById('rptDailyStatus').value;
-  if (!date) { toast('Please select a date', 'warning'); return; }
-
-  let filtered = patients.filter(p => {
-    if (p['Archived']) return false;
-    const apptDate = p['Appointment Date & Time'] ? p['Appointment Date & Time'].split('T')[0] : null;
-    const dueDate  = p['Due Date'] || '';
-    const seen      = !!p['Injection Administered'];
-    const confirmed = !!p['Appointment Confirmed'];
-
-    if (status === 'seen') {
-      // Injection administered — match by appointment date OR due date
-      return seen && (apptDate === date || dueDate === date);
-    }
-    if (status === 'confirmed') {
-      // Confirmed appointment on this date
-      return confirmed && apptDate === date;
-    }
-    // 'all' — anyone with appointment OR due date on this date
-    return apptDate === date || dueDate === date;
-  }).sort((a,b) => {
-    const at = a['Appointment Date & Time']||'';
-    const bt = b['Appointment Date & Time']||'';
-    if (at && bt) return at.localeCompare(bt);
-    return (a['Due Date']||'').localeCompare(b['Due Date']||'');
-  });
-
-  window._lastReport = filtered;
-  window._reportTitle = `Daily Report — ${formatDateLong(date)}`;
-
-  const out  = document.getElementById('reportOutput');
-  const bar  = document.getElementById('reportExportBar');
-  const cols = [
-    { key:'Patient Name',          label:'Patient'         },
-    { key:'File Number',           label:'File #'          },
-    { key:'Address',               label:'Address'         },
-    { key:'Dose Prescribed',       label:'Dose (mg)'       },
-    { key:'Appointment Date & Time', label:'Appt Time',
-      fmt: v => v ? formatTimeOnly(v) : '—'               },
-    { key:'Injection Administered',  label:'Status',
-      fmt: v => v ? '<span style="color:var(--green);font-weight:700">✓ Seen</span>'
-                  : '<span style="color:var(--orange)">Pending</span>'  },
-    { key:'CPP Patient', label:'CPP',
-      fmt: v => v ? '🩺' : ''                             },
-  ];
-
-  if (!filtered.length) {
-    bar.style.display = 'none';
-    out.innerHTML = `<div class="empty-state"><div class="empty-state__icon">📋</div>
-      <div class="empty-state__title">No patients on ${formatDateLong(date)}</div>
-      <p class="empty-state__sub">Try changing the date or status filter.</p></div>`;
-    return;
-  }
-
-  document.getElementById('reportCount').textContent =
-    `${filtered.length} patient${filtered.length!==1?'s':''} — ${formatDateLong(date)}`;
-  bar.style.display = 'flex';
-  out.innerHTML = buildReportTable(filtered, cols);
-}
-
-// ── MONTHLY DUE REPORT ──
-function generateMonthlyReport() {
-  const month = document.getElementById('rptMonth').value;
-  const year  = document.getElementById('rptYear').value;
-  const prefix = `${year}-${month}`;
-
-  const filtered = patients
-    .filter(p => !p['Archived'] && (p['Due Date']||'').startsWith(prefix))
-    .sort((a,b) => (a['Due Date']||'').localeCompare(b['Due Date']||''));
-
-  window._lastReport = filtered;
-  const monthNames = ['','January','February','March','April','May','June',
-    'July','August','September','October','November','December'];
-  window._reportTitle = `Monthly Due Report — ${monthNames[parseInt(month)]} ${year}`;
-
-  const out  = document.getElementById('reportOutput');
-  const bar  = document.getElementById('reportExportBar');
-  const cols = [
-    { key:'Patient Name',    label:'Patient'          },
-    { key:'File Number',     label:'File #'           },
-    { key:'Address',         label:'Address'          },
-    { key:'Dose Prescribed', label:'Dose (mg)'        },
-    { key:'Due Date',        label:'Due Date'         },
-    { key:'Doses Remaining', label:'Doses Left'       },
-    { key:'Appointment Confirmed', label:'Appt',
-      fmt: v => v ? '<span style="color:var(--teal-dark);font-weight:700">✓ Set</span>' : '—' },
-    { key:'Pending',  label:'Status',
-      fmt: (v,p) => p['Injection Administered']
-        ? '<span style="color:var(--green);font-weight:700">✓ Done</span>'
-        : v ? '<span style="color:var(--orange)">Pending</span>'
-            : '<span style="color:var(--text-2)">Active</span>'   },
-    { key:'CPP Patient', label:'CPP', fmt: v => v ? '🩺' : '' },
-  ];
-
-  if (!filtered.length) {
-    bar.style.display = 'none';
-    out.innerHTML = `<div class="empty-state"><div class="empty-state__icon">📅</div>
-      <div class="empty-state__title">No patients due in ${monthNames[parseInt(month)]} ${year}</div>
-      <p class="empty-state__sub">Try a different month.</p></div>`;
-    return;
-  }
-
-  document.getElementById('reportCount').textContent =
-    `${filtered.length} patient${filtered.length!==1?'s':''} due in ${monthNames[parseInt(month)]} ${year}`;
-  bar.style.display = 'flex';
-  out.innerHTML = buildReportTable(filtered, cols);
-}
-
-// ── CUSTOM REPORT ──
-
-
-// ══════════════════════════════════════════════════════════════
-//  MONTH IN REVIEW — quick operational overview
-//  Fields: Patient Name, File #, Address
-//  Sort:   confirmed appointments first → due date asc → no date last
-//  Status: ALL patients regardless of status
-// ══════════════════════════════════════════════════════════════
-let _mirLastData = [];
-
-function generateMonthInReview() {
-  // Lazy-init year dropdowns
-  (function() {
-    const el = document.getElementById('mirYear');
-    if (!el || el.options.length > 0) return;
-    const now = new Date().getFullYear();
-    for (let y = now + 2; y >= 2020; y--) {
-      const o = document.createElement('option');
-      o.value = String(y); o.textContent = String(y);
-      el.appendChild(o);
-    }
-    el.value = String(now);
-  })();
-
-  const rawMonth = (document.getElementById('mirMonth')?.value || '').trim();
-  const rawYear  = (document.getElementById('mirYear')?.value  || '').trim();
-  if (!rawMonth || !rawYear) { toast('Select a month and year', 'warning'); return; }
-
-  const month  = rawMonth.padStart(2, '0');
-  const year   = rawYear;
-  const prefix = year + '-' + month;
-
-  const monthNames = ['','January','February','March','April','May','June',
-    'July','August','September','October','November','December'];
-
-  // Deduplicate, include ALL statuses, filter by Due Date month
-  const seen = new Set();
-  _mirLastData = patients
-    .filter(p => {
-      if (!p) return false;
-      const dd = String(p['Due Date'] || '').trim();
-      if (!dd.startsWith(prefix)) return false;
-      const key = p.id || (String(p['File Number'] || '') + dd);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .sort((a, b) => {
-      // 1. Confirmed appointments first
-      const aAppt = !!(a['Appointment Confirmed']);
-      const bAppt = !!(b['Appointment Confirmed']);
-      if (aAppt !== bAppt) return aAppt ? -1 : 1;
-      // 2. Due date ascending (nulls last)
-      const aD = (a['Due Date'] || 'ZZZZ').trim();
-      const bD = (b['Due Date'] || 'ZZZZ').trim();
-      return aD.localeCompare(bD);
-    });
-
-  const out = document.getElementById('reportOutput');
-  const bar = document.getElementById('reportExportBar');
-
-  if (!_mirLastData.length) {
-    out.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-2)">'
-      + 'No patients with Due Date in ' + monthNames[parseInt(month)] + ' ' + year + '</div>';
-    if (bar) { bar.classList.add('hidden'); bar.style.display = ''; }
-    return;
-  }
-
-  // Set report metadata for export
-  window._lastReport  = _mirLastData;
-  window._reportTitle = 'Quick Look — ' + monthNames[parseInt(month)] + ' ' + year;
-
-  document.getElementById('mirSearch').value = '';
-  _mirRender(_mirLastData, monthNames[parseInt(month)] + ' ' + year);
-
-  if (bar) { bar.classList.remove('hidden'); bar.style.display = ''; }
-  toast('🔎 Quick Look: ' + _mirLastData.length + ' patients', 'success');
-}
-
-function _mirRender(data, periodLabel) {
-  const out = document.getElementById('reportOutput');
-  if (!out) return;
-
-  const confirmedCount = data.filter(p => p['Appointment Confirmed']).length;
-
-  let inner = '<div style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">'
-    + '<div style="font-size:12px;font-weight:700;color:var(--text-2)">'
-    + data.length + ' patient' + (data.length !== 1 ? 's' : '') + ' due in ' + esc(periodLabel)
-    + (confirmedCount ? ' <span style="color:var(--green);font-size:11px">· ' + confirmedCount + ' confirmed</span>' : '')
-    + '</div>'
-    + '<button onclick="window.print()" style="font-size:10px;padding:4px 10px;border-radius:6px;border:1.5px solid var(--border);background:var(--bg);color:var(--text-2);cursor:pointer;font-weight:700">🖨 Print</button>'
-    + '</div>';
-
-  // Table
-  inner += '<div style="overflow-x:auto">'
-    + '<table style="width:100%;border-collapse:collapse;font-size:12px">'
-    + '<thead><tr style="background:var(--navy);color:#fff;position:sticky;top:0;z-index:1">'
-    + '<th style="padding:9px 12px;text-align:left;white-space:nowrap">#</th>'
-    + '<th style="padding:9px 12px;text-align:left;white-space:nowrap">Patient Name</th>'
-    + '<th style="padding:9px 12px;text-align:left;white-space:nowrap">File #</th>'
-    + '<th style="padding:9px 12px;text-align:left">Address</th>'
-    + '<th style="padding:9px 12px;text-align:left;white-space:nowrap">Due Date</th>'
-    + '<th style="padding:9px 12px;text-align:center;white-space:nowrap">Appt</th>'
-    + '</tr></thead><tbody>';
-
-  data.forEach((p, i) => {
-    const isConfirmed = !!(p['Appointment Confirmed']);
-    const rowBg = isConfirmed
-      ? 'rgba(61,154,107,.09)'     // subtle green for confirmed
-      : (i % 2 === 0 ? 'var(--bg)' : 'var(--card)');
-    const statusDot = isConfirmed
-      ? '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:5px"></span>'
-      : '';
-
-    inner += '<tr style="background:' + rowBg + ';transition:background .15s">'
-      + '<td style="padding:7px 12px;border-bottom:1px solid var(--border);color:var(--text-3);font-weight:700;white-space:nowrap">' + (i+1) + '</td>'
-      + '<td style="padding:7px 12px;border-bottom:1px solid var(--border);font-weight:600;white-space:nowrap">'
-      +   statusDot + esc(p['Patient Name'] || '') + '</td>'
-      + '<td style="padding:7px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--text-2)">'
-      +   esc(String(p['File Number'] || '')) + '</td>'
-      + '<td style="padding:7px 12px;border-bottom:1px solid var(--border);color:var(--text-2)">'
-      +   esc(p['Address'] || '') + '</td>'
-      + '<td style="padding:7px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--text-2)">'
-      +   esc(p['Due Date'] || '—') + '</td>'
-      + '<td style="padding:7px 12px;border-bottom:1px solid var(--border);text-align:center">'
-      +   (isConfirmed ? '<span style="color:var(--green);font-weight:800">✓</span>'
-                       : '<span style="color:var(--text-3)">—</span>') + '</td>'
-      + '</tr>';
-  });
-
-  inner += '</tbody></table></div>';
-  out.innerHTML = inner;
-}
-
-// Live search within the loaded Month in Review results
-function mirApplySearch() {
-  if (!_mirLastData.length) return;
-  const q = (document.getElementById('mirSearch')?.value || '').toLowerCase();
-  const filtered = q
-    ? _mirLastData.filter(p =>
-        (p['Patient Name'] || '').toLowerCase().includes(q) ||
-        String(p['File Number'] || '').includes(q) ||
-        (p['Address'] || '').toLowerCase().includes(q)
-      )
-    : _mirLastData;
-  const out = document.getElementById('reportOutput');
-  if (out) _mirRender(filtered, '');
-}
-
-
-// ══════════════════════════════════════════════════════════════
-//  NEXT MONTH REVIEW REPORT
-//  ALL statuses (Active, Pending, Archived) — sorted by Due Date
-// ══════════════════════════════════════════════════════════════
-function generateNextMonthReview() {
-  // Lazy-populate year dropdowns if not already done (safe across DOM states)
-  (function _initYearDropdowns() {
-    const selectors = ['rptYear','rptNmYear','mirYear'];
-    const now = new Date().getFullYear();
-    selectors.forEach(id => {
-      const el = document.getElementById(id);
-      if (!el || el.options.length > 0) return;
-      for (let y = now + 2; y >= 2020; y--) {
-        const o = document.createElement('option');
-        o.value = String(y); o.textContent = String(y);
-        el.appendChild(o);
-      }
-      el.value = String(now);
-    });
-  })();
-
-  // Defensive: read + zero-pad month; trim year to prevent whitespace issues
-  const rawMonth = (document.getElementById('rptNmMonth')?.value || '').trim();
-  const rawYear  = (document.getElementById('rptNmYear')?.value  || '').trim();
-  if (!rawMonth || !rawYear) { toast('Select a month and year', 'warning'); return; }
-
-  // Normalise month to always 2 digits; year is 4-digit string from <select>
-  const month  = rawMonth.padStart(2, '0');
-  const year   = rawYear;
-  const prefix = year + '-' + month;  // e.g. "2026-05"
-
-  const monthNames = ['','January','February','March','April','May','June',
-    'July','August','September','October','November','December'];
-
-  // Use main patients array (already contains all statuses from loadPatients)
-  // Deduplicate by patient id to prevent any duplicate rows
-  const seen = new Set();
-  const filtered = patients
-    .filter(p => {
-      if (!p || !p['Due Date']) return false;
-      const dd = String(p['Due Date']).trim();
-      if (!dd.startsWith(prefix)) return false;
-      const key = p.id || (p['File Number'] + dd);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .sort((a, b) => (a['Due Date']||'').localeCompare(b['Due Date']||''));
-
-  window._lastReport  = filtered;
-  window._reportTitle = 'Next Month Review — ' + monthNames[parseInt(month)] + ' ' + year;
-
-  const out = document.getElementById('reportOutput');
-  const bar = document.getElementById('reportExportBar');
-
-  if (!filtered.length) {
-    out.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-2)">No patients due in ' + monthNames[parseInt(month)] + ' ' + year + '</div>';
-    bar.classList.add('hidden');
-    return;
-  }
-
-  const cols = [
-    { key:'Patient Name',            label:'Patient Name' },
-    { key:'File Number',             label:'File #' },
-    { key:'Due Date',                label:'Due Date' },
-    { key:'File Status',             label:'Status' },
-    { key:'Dose Prescribed',         label:'Dose (mg)' },
-    { key:'Total Doses',             label:'Total Doses' },
-    { key:'Doses Remaining',         label:'Doses Left' },
-    { key:'Address',                 label:'Address' },
-    { key:'Phone 1',                 label:'Phone 1' },
-    { key:'Phone 2',                 label:'Phone 2' },
-    { key:'Injection Site',          label:'Inj. Site' },
-    { key:'Previous Injection Dates',label:'Prev. Inj. Dates' },
-    { key:'Adverse Effects Comments',label:'Adverse Effects' },
-    { key:'Special Instructions',    label:'Special Instr.' },
-    { key:'Appointment Confirmed',   label:'Appt Confirmed',
-      fmt: v => v ? '<span style="color:var(--green)">✓ Yes</span>'
-                  : '<span style="color:var(--text-3)">No</span>' },
-    { key:'CPP Patient',             label:'CPP',
-      fmt: v => v ? '<span style="color:var(--teal-dark);font-weight:700">CPP</span>' : '' },
-    { key:'Pending',                 label:'Pending',
-      fmt: v => v ? '<span style="color:var(--orange)">Pending</span>' : '' },
-    { key:'Archived',                label:'Archived',
-      fmt: v => v ? '<span style="color:var(--red)">Archived</span>' : '' },
-  ];
-
-  let table = '<table style="width:100%;border-collapse:collapse;font-size:11px">'
-    + '<thead><tr style="background:var(--navy);color:#fff">'
-    + cols.map(c => '<th style="padding:8px 10px;text-align:left;white-space:nowrap">' + c.label + '</th>').join('')
-    + '</tr></thead><tbody>';
-
-  filtered.forEach((p, idx) => {
-    const bg = idx % 2 === 0 ? 'var(--bg)' : 'var(--card)';
-    // Status pill background
-    const status = (p['File Status'] || 'Active');
-    const statusColor = status === 'Active' ? 'var(--green)'
-      : status === 'Archived' ? 'var(--red)' : 'var(--orange)';
-    table += '<tr style="background:' + bg + '">'
-      + cols.map(c => {
-          let v = p[c.key];
-          if (c.key === 'File Status') {
-            v = '<span style="color:' + statusColor + ';font-weight:700">' + (v||'Active') + '</span>';
-          } else if (c.fmt) {
-            v = c.fmt(v);
-          } else {
-            v = esc(String(v || ''));
-          }
-          return '<td style="padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top">' + v + '</td>';
-        }).join('')
-      + '</tr>';
-  });
-  table += '</tbody></table>';
-
-  out.innerHTML = '<div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border)">'
-    + filtered.length + ' patient' + (filtered.length !== 1 ? 's' : '') + ' due in '
-    + monthNames[parseInt(month)] + ' ' + year + ' (all statuses)'
-    + '</div>'
-    + '<div style="overflow-x:auto">' + table + '</div>';
-
-  bar.classList.remove('hidden'); bar.style.display = '';
-  toast('📆 Next Month Review: ' + filtered.length + ' patients', 'success');
-}
-
-function generateReport() {
-  if (_reportTab === 'daily')   { generateDailyReport();   return; }
-  if (_reportTab === 'monthly')   { generateMonthlyReport();    return; }
-  if (_reportTab === 'nextmonth') { generateNextMonthReview(); return; }
-  if (_reportTab === 'mireview')   { generateMonthInReview();   return; }
-
-  const dateFrom = document.getElementById('reportDateFrom')?.value || '';
-  const dateTo   = document.getElementById('reportDateTo')?.value   || '';
-  const field    = document.getElementById('reportField')?.value    || 'none';
-  const cond     = document.getElementById('reportCondition')?.value || 'equals';
-  const val      = (document.getElementById('reportValue')?.value || '').toLowerCase().trim();
-
-  let filtered = patients.filter(p => !p['Archived']);
-  if (dateFrom) filtered = filtered.filter(p => (p['Due Date']||'') >= dateFrom);
-  if (dateTo)   filtered = filtered.filter(p => (p['Due Date']||'') <= dateTo);
-
-  if (field !== 'none' && val) {
-    filtered = filtered.filter(p => {
-      let fv = '';
-      if (field === 'dose_prescribed') fv = String(p['Dose Prescribed']||'');
-      if (field === 'doses_remaining') fv = String(p['Doses Remaining']||0);
-      if (field === 'assignment_type') fv = (p['Assignment Type']||'').toLowerCase();
-      if (field === 'pending')         fv = String(!!p['Pending']);
-      if (field === 'cpp')             fv = String(!!p['CPP Patient']);
-      if (cond === 'equals')   return fv.toLowerCase() === val;
-      if (cond === 'contains') return fv.toLowerCase().includes(val);
-      if (cond === 'greater')  return parseFloat(fv) > parseFloat(val);
-      if (cond === 'less')     return parseFloat(fv) < parseFloat(val);
-      return false;
-    });
-  }
-
-  filtered.sort((a,b) => (a['Due Date']||'').localeCompare(b['Due Date']||''));
-  window._lastReport = filtered;
-  window._reportTitle = `Custom Report — Due ${dateFrom||'any'} to ${dateTo||'any'}`;
-
-  const out = document.getElementById('reportOutput');
-  const bar = document.getElementById('reportExportBar');
-
-  const cols = [
-    { key:'Patient Name',    label:'Patient'    },
-    { key:'File Number',     label:'File #'     },
-    { key:'Phone 1',         label:'Phone'      },
-    { key:'Dose Prescribed', label:'Dose (mg)'  },
-    { key:'Doses Remaining', label:'Left'       },
-    { key:'Due Date',        label:'Due Date'   },
-    { key:'Assignment Type', label:'Type'       },
-    { key:'CPP Patient',     label:'CPP', fmt: v => v ? '🩺' : '' },
-  ];
-
-  if (!filtered.length) {
-    bar.style.display = 'none';
-    out.innerHTML = `<div class="empty-state"><div class="empty-state__icon">🔍</div>
-      <div class="empty-state__title">No matches</div>
-      <p class="empty-state__sub">Adjust date range or filters and try again.</p></div>`;
-    return;
-  }
-
-  document.getElementById('reportCount').textContent =
-    `${filtered.length} patient${filtered.length!==1?'s':''} found`;
-  bar.style.display = 'flex';
-  out.innerHTML = buildReportTable(filtered, cols);
-}
-
-// ── TABLE BUILDER ──
-function buildReportTable(data, cols, {rowClick=true}={}) {
-  const headCells = cols.map(c =>
-    `<th style="padding:9px 12px;text-align:left;font-weight:700;white-space:nowrap;color:inherit">${c.label}</th>`
-  ).join('');
-
-  const bodyRows = data.map((p, i) => {
-    // Use CSS variables — NEVER hardcode #fff (breaks dark mode)
-    const isConf = !!(p['Appointment Confirmed']);
-    const bg = isConf
-      ? 'rgba(61,154,107,.09)'
-      : (i % 2 === 0 ? 'var(--bg)' : 'var(--card)');
-    const cells = cols.map(c => {
-      let v = p[c.key];
-      const display = c.fmt ? c.fmt(v, p) : esc(String(v||''));
-      return `<td style="padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text)">${display}</td>`;
-    }).join('');
-    const click = rowClick ? `onclick="openEditModal(${p.id})"` : '';
-    return `<tr style="background:${bg};cursor:${rowClick?'pointer':'default'}" ${click}>${cells}</tr>`;
-  }).join('');
-
-  return `<div style="background:var(--card);border-radius:var(--radius);overflow:auto;border:1.5px solid var(--border);box-shadow:var(--shadow)">
-    <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:500px;color:var(--text)">
-      <thead><tr style="background:var(--navy);color:#fff">${headCells}</tr></thead>
-      <tbody>${bodyRows}</tbody>
-    </table></div>`;
-}
-
-// ══════════════════════════════════════════════════════════════
-//  CONFIRMED APPOINTMENTS REPORT
-//  Shows patients with Appointment Confirmed, filterable by
-//  month/year and/or date range.
-// ══════════════════════════════════════════════════════════════
-function generateConfirmedReport() {
-  const month    = document.getElementById('confMonth').value;
-  const year     = document.getElementById('confYear').value;
-  const dateFrom = document.getElementById('confDateFrom').value;
-  const dateTo   = document.getElementById('confDateTo').value;
-  const prefix   = (year && month) ? `${year}-${month}` : (year || '');
-
-  const monthNames = ['','January','February','March','April','May','June',
-    'July','August','September','October','November','December'];
-
-  let filtered = patients.filter(p => !p['Archived'] && p['Appointment Confirmed']);
-
-  // Filter by appointment date/time if set
-  if (prefix) {
-    filtered = filtered.filter(p => {
-      const appt = (p['Appointment Date Time'] || p['Due Date'] || '');
-      return appt.startsWith(prefix);
-    });
-  }
-  if (dateFrom) filtered = filtered.filter(p => {
-    const d = (p['Appointment Date Time'] || p['Due Date'] || '').slice(0,10);
-    return d >= dateFrom;
-  });
-  if (dateTo) filtered = filtered.filter(p => {
-    const d = (p['Appointment Date Time'] || p['Due Date'] || '').slice(0,10);
-    return d <= dateTo;
-  });
-
-  filtered.sort((a,b) => {
-    const da = a['Appointment Date Time'] || a['Due Date'] || '';
-    const db = b['Appointment Date Time'] || b['Due Date'] || '';
-    return da.localeCompare(db);
-  });
-
-  window._lastReport = filtered;
-  const label = prefix
-    ? `${monthNames[parseInt(month)||0] || ''} ${year}`.trim()
-    : (dateFrom || dateTo ? `${dateFrom||'…'} → ${dateTo||'…'}` : 'All');
-  window._reportTitle = `Confirmed Appointments — ${label}`;
-
-  const out = document.getElementById('reportOutput');
-  const bar = document.getElementById('reportExportBar');
-
-  if (!filtered.length) {
-    bar.style.display = 'none';
-    out.innerHTML = `<div class="empty-state"><div class="empty-state__icon">📌</div>
-      <div class="empty-state__title">No confirmed appointments found</div>
-      <p class="empty-state__sub">Adjust the period or filters and try again.</p></div>`;
-    return;
-  }
-
-  document.getElementById('reportCount').textContent =
-    `${filtered.length} confirmed appointment${filtered.length!==1?'s':''} — ${label}`;
-  bar.style.display = 'flex';
-
-  const cols = [
-    { key:'Patient Name',          label:'Patient' },
-    { key:'File Number',           label:'File #' },
-    { key:'Address',               label:'Address' },
-    { key:'Dose Prescribed',       label:'Dose (mg)' },
-    { key:'Due Date',              label:'Due Date' },
-    { key:'Appointment Date Time', label:'Appt Date/Time',
-      fmt: v => v ? `<span style="color:var(--teal-dark);font-weight:700">${esc(v.slice(0,16).replace('T',' '))}</span>` : '—' },
-    { key:'Doses Remaining',       label:'Doses Left' },
-    { key:'CPP Patient',           label:'CPP', fmt: v => v ? '🩺' : '' },
-  ];
-  out.innerHTML = buildReportTable(filtered, cols);
-}
-
-// ══════════════════════════════════════════════════════════════
-//  ADDRESSES EXTRACTION REPORT
-//  Name · File # · Address — filterable by month/year or date
-//  range. Includes a one-click "Copy Addresses" button.
-// ══════════════════════════════════════════════════════════════
-function generateAddressesReport() {
-  const month    = document.getElementById('addrMonth').value;
-  const year     = document.getElementById('addrYear').value;
-  const dateFrom = document.getElementById('addrDateFrom').value;
-  const dateTo   = document.getElementById('addrDateTo').value;
-  const prefix   = (year && month) ? `${year}-${month}` : (year || '');
-
-  const monthNames = ['','January','February','March','April','May','June',
-    'July','August','September','October','November','December'];
-
-  let filtered = patients.filter(p => !p['Archived'] && p['Address']);
-
-  if (prefix) filtered = filtered.filter(p => (p['Due Date']||'').startsWith(prefix));
-  if (dateFrom) filtered = filtered.filter(p => (p['Due Date']||'').slice(0,10) >= dateFrom);
-  if (dateTo)   filtered = filtered.filter(p => (p['Due Date']||'').slice(0,10) <= dateTo);
-
-  filtered.sort((a,b) => (a['Patient Name']||'').localeCompare(b['Patient Name']||''));
-
-  window._lastReport = filtered;
-  const label = prefix
-    ? `${monthNames[parseInt(month)||0] || ''} ${year}`.trim()
-    : (dateFrom || dateTo ? `${dateFrom||'…'} → ${dateTo||'…'}` : 'All active');
-  window._reportTitle = `Addresses Extraction — ${label}`;
-
-  const out = document.getElementById('reportOutput');
-  const bar = document.getElementById('reportExportBar');
-
-  if (!filtered.length) {
-    bar.style.display = 'none';
-    out.innerHTML = `<div class="empty-state"><div class="empty-state__icon">📍</div>
-      <div class="empty-state__title">No patients found for this period</div>
-      <p class="empty-state__sub">Try a different month/year or date range.</p></div>`;
-    return;
-  }
-
-  document.getElementById('reportCount').textContent =
-    `${filtered.length} patient address${filtered.length!==1?'es':''} — ${label}`;
-  bar.style.display = 'flex';
-
-  // Copy button — injected above the table
-  const copyBtn = `<div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-    <button onclick="copyAddressesAsText()" style="display:flex;align-items:center;gap:6px;
-      padding:8px 16px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--teal-dark));
-      color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer">
-      📋 Copy Addresses as Text
-    </button>
-    <span id="addrCopyFeedback" style="font-size:11px;color:var(--green);font-weight:700;display:none">✓ Copied!</span>
-  </div>`;
-
-  const cols = [
-    { key:'Patient Name',    label:'Patient Name' },
-    { key:'File Number',     label:'File #' },
-    { key:'Address',         label:'Address' },
-    { key:'Due Date',        label:'Due Date' },
-    { key:'Dose Prescribed', label:'Dose (mg)' },
-  ];
-  out.innerHTML = copyBtn + buildReportTable(filtered, cols);
-}
-
-// Copies just the address strings as plain text (one per line) for pasting into
-// route planners, maps, or notification tools.
-async function copyAddressesAsText() {
-  if (!window._lastReport || !window._lastReport.length) return;
-  const text = window._lastReport
-    .map(p => p['Address'] || '')
-    .filter(Boolean)
-    .join('\n');
-
-  let ok = false;
-  try { await navigator.clipboard.writeText(text); ok = true; }
-  catch {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      Object.assign(ta.style,{position:'fixed',opacity:'0',top:'0',left:'0',width:'1px',height:'1px'});
-      document.body.appendChild(ta); ta.focus(); ta.select();
-      ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-    } catch {}
-  }
-
-  const fb = document.getElementById('addrCopyFeedback');
-  if (fb) {
-    fb.style.display = 'inline';
-    fb.textContent = ok ? `✓ ${window._lastReport.length} addresses copied!` : '⚠ Copy failed — use Ctrl+A on table';
-    setTimeout(() => { fb.style.display = 'none'; }, 3500);
-  }
-  if (ok) toast(`📋 ${window._lastReport.length} addresses copied to clipboard`, 'success', '📍');
 }
 
 // ════════════════════════════════════════════════════════════
@@ -6983,108 +6052,6 @@ function _showPostalStatus(msg, type) {
   const colors = { ok:'var(--green)', warn:'var(--orange)', info:'var(--text-2)' };
   el.style.color = colors[type] || 'var(--text-2)';
   el.textContent = msg;
-}
-
-// ── PRINT REPORT ──
-function printReport() {
-  if (!window._lastReport || !window._lastReport.length) return;
-  const title = window._reportTitle || 'Report';
-  const rows = window._lastReport.map((p,i) => `
-    <tr style="background:${i%2?'#F8FAFC':'#fff'}">
-      <td>${esc(p['Patient Name']||'')}</td>
-      <td style="font-family:monospace">${esc(p['File Number']||'')}</td>
-      <td>${esc(p['Address']||'')}</td>
-      <td>${esc(String(p['Dose Prescribed']||''))}mg</td>
-      <td>${esc(p['Due Date']||'')}</td>
-      <td style="width:50px;border:1px solid #ccc"></td>
-    </tr>`).join('');
-  const w = window.open('','_blank');
-  w.document.write(`<!DOCTYPE html><html><head><title>${title}</title>
-  <style>body{font-family:sans-serif;padding:20px;font-size:12px}
-  h2{margin-bottom:12px}table{width:100%;border-collapse:collapse}
-  th{background:#1B2638;color:#fff;padding:6px 8px;text-align:left}
-  td{padding:6px 8px;border-bottom:1px solid #ddd}
-  @media print{body{padding:0}}</style></head><body>
-  <h2>${title}</h2>
-  <table><thead><tr><th>Patient</th><th>File #</th><th>Address</th><th>Dose</th><th>Due Date</th><th>✓ Done</th></tr></thead>
-  <tbody>${rows}</tbody></table>
-  <script>window.print();<\/script></body></html>`);
-  w.document.close();
-}
-
-// ── EXPORT HELPERS ──
-const REPORT_HEADERS = ['Patient Name','File Number','Address','Phone 1','Phone 2',
-  'Dose Prescribed','Doses Remaining','Total Doses','Due Date','Assignment Type',
-  'CPP Patient','Appointment Confirmed','Injection Administered','Special Instructions'];
-
-function exportReportCSV() {
-  if (!window._lastReport) return;
-  const rows = [REPORT_HEADERS.join(','), ...window._lastReport.map(p =>
-    REPORT_HEADERS.map(h => {
-      let v = String(p[h]||'');
-      return v.includes(',') || v.includes('"') ? `"${v.replace(/"/g,'""')}"` : v;
-    }).join(',')
-  )];
-  const blob = new Blob([rows.join('\n')], { type:'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `report_${todayStr()}.csv`;
-  a.click();
-  toast(`CSV exported — ${window._lastReport.length} patients`, 'success', '📋');
-}
-
-function exportReportXLSX() {
-  if (!window._lastReport) return;
-  const e2 = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  let xml = `<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-<Worksheet ss:Name="Report"><Table>
-<Row>${REPORT_HEADERS.map(h=>`<Cell><Data ss:Type="String">${e2(h)}</Data></Cell>`).join('')}</Row>
-`;
-  window._lastReport.forEach(p => {
-    xml += `<Row>${REPORT_HEADERS.map(h => {
-      const v = String(p[h]||'');
-      const isNum = ['Dose Prescribed','Doses Remaining','Total Doses'].includes(h);
-      return `<Cell><Data ss:Type="${isNum&&v?'Number':'String'}">${e2(v)}</Data></Cell>`;
-    }).join('')}</Row>\n`;
-  });
-  xml += '</Table></Worksheet></Workbook>';
-  const blob = new Blob([xml], { type:'application/vnd.ms-excel;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `report_${todayStr()}.xls`;
-  a.click();
-  toast(`Excel exported — ${window._lastReport.length} patients`, 'success', '📗');
-}
-
-function openGoogleSheets() {
-  exportReportCSV();
-  setTimeout(() => toast('CSV saved → sheets.google.com → File → Import → Upload CSV', '', '📊'), 800);
-}
-
-function quickReport(type) {
-  switchReportTab('custom');
-  const today = todayStr();
-  const dt7   = new Date(); dt7.setDate(dt7.getDate()+7);
-  const nw    = `${dt7.getFullYear()}-${pad(dt7.getMonth()+1)}-${pad(dt7.getDate())}`;
-  const dt30  = new Date(); dt30.setDate(dt30.getDate()+30);
-  const n30   = `${dt30.getFullYear()}-${pad(dt30.getMonth()+1)}-${pad(dt30.getDate())}`;
-  const map = {
-    dueToday:        { from:today, to:today,  field:'none', val:'' },
-    thisWeek:        { from:today, to:nw,     field:'none', val:'' },
-    nextMonth:       { from:today, to:n30,    field:'none', val:'' },
-    noRepeatsLeft:   { from:'', to:'', field:'doses_remaining', cond:'equals', val:'0' },
-    pendingPatients: { from:'', to:'', field:'pending', cond:'equals', val:'true' },
-    cppPatients:     { from:'', to:'', field:'cpp', cond:'equals', val:'true' },
-    tempPatients:    { from:'', to:'', field:'assignment_type', cond:'equals', val:'temporary' },
-  };
-  const m = map[type]; if (!m) return;
-  const f = (id, v) => { const el = document.getElementById(id); if(el) el.value = v; };
-  f('reportDateFrom', m.from||''); f('reportDateTo', m.to||'');
-  f('reportField', m.field||'none'); f('reportValue', m.val||'');
-  if (m.cond) f('reportCondition', m.cond);
-  generateReport();
 }
 
 // ========== IMPORT / EXPORT ==========
@@ -11530,34 +10497,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('confirmNo').addEventListener('click', closeConfirm);
   document.getElementById('confirmBackdrop').addEventListener('click', closeConfirm);
 
-  // Report
-  // ── Report module wiring (all three tabs) ──
-  document.getElementById('generateReportBtnDaily')?.addEventListener('click', generateDailyReport);
-  document.getElementById('generateReportBtnCustom')?.addEventListener('click', generateReport);
-  document.querySelectorAll('.quick-report-btn').forEach(btn => {
-    btn.addEventListener('click', () => quickReport(btn.dataset.quick));
-  });
-  // Set daily date default to today
-  const rptDaily = document.getElementById('rptDailyDate');
-  if (rptDaily) rptDaily.value = todayStr();
-  // Set monthly defaults to current month/year
-  const now = new Date();
-  const rptMonth = document.getElementById('rptMonth');
-  const rptYear  = document.getElementById('rptYear');
-  if (rptMonth) rptMonth.value = String(now.getMonth()+1).padStart(2,'0');
-  if (rptYear)  rptYear.value  = String(now.getFullYear());
-  const nmY = document.getElementById('rptNmYear');
-  if (nmY) nmY.value = String(now.getFullYear());
-  const mirY = document.getElementById('mirYear');
-  if (mirY) mirY.value = String(now.getFullYear());
-  // Expose all report functions for inline onclick and quick-report buttons
-  window.switchReportTab       = switchReportTab;
-  window.generateDailyReport      = generateDailyReport;
-  window.generateMonthlyReport    = generateMonthlyReport;
-  window.generateConfirmedReport  = generateConfirmedReport;
-  window.generateAddressesReport  = generateAddressesReport;
-  window.copyAddressesAsText      = copyAddressesAsText;
-  window.printReport              = printReport;
   window.lookupPostalCode         = lookupPostalCode;
   window.acceptPostalSuggestion   = acceptPostalSuggestion;
   window.closePostalSuggestions   = closePostalSuggestions;
@@ -11566,9 +10505,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.sendViaYahooWeb          = sendViaYahooWeb;
   window.nrOpenYahoo              = nrOpenYahoo;
   window.nrCopyAgain              = nrCopyAgain;
-  window.openGoogleSheets      = openGoogleSheets;
-  window.exportReportXLSX      = exportReportXLSX;
-  window.exportReportCSV       = exportReportCSV;
 
   // Auto-update total doses when dose changes
   document.getElementById('f-dose').addEventListener('change', function() {
@@ -11580,7 +10516,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Expose for inline handlers
   window.openEditModal = openEditModal;
   window.openApptModal = openApptModal;
-  window.exportReportCSV = exportReportCSV;
   window.switchToTab = switchToTab;
   window.previewInvoice  = previewInvoice;
 
@@ -11880,7 +10815,7 @@ window.setTheme = setTheme;
   }
 
   // Attach after DOM is ready — these elements exist in the HTML from page load
-  const SCROLLABLE_VIEWS = ['reminderView','dashView','invoiceView','reportView'];
+  const SCROLLABLE_VIEWS = ['dashView','invoiceView','reportView'];
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function() {
       SCROLLABLE_VIEWS.forEach(id => attachDirectScroll(document.getElementById(id)));
@@ -12028,71 +10963,9 @@ function goToPatient(fn) {
 
 
 // ════════════════════════════════════════════════════════════
-// ── REMINDER SYSTEM ──────────────────────────────────────────
-// Group 1: Patients with NO appointment → needs scheduling call
-// Group 2: Scheduler-confirmed patients → needs confirmation call
+// ── Time-window note helper (Reminders tab removed Dec 4, 2026) ──
 // ════════════════════════════════════════════════════════════
-const REM_KEY = 'vapiq_reminders';
-const REM_TABLE = 'vapiq_reminders'; // Supabase table for cross-device sync
 const TIME_WINDOW_RE = /\d{1,2}:\d{2}\s*[-–]\s*\d{1,2}:\d{2}\s*,?\s*(?:OK|ok)\s*\n?/g;
-
-function loadRem() {
-  try { return JSON.parse(localStorage.getItem(REM_KEY) || '{}'); } catch { return {}; }
-}
-function saveRem(data) {
-  localStorage.setItem(REM_KEY, JSON.stringify(data));
-  // Sync to Supabase in background for cross-device access
-  _syncRemToSupabase(data).catch(() => {});
-}
-async function _syncRemToSupabase(data) {
-  try {
-    const { data: u } = await _sb.auth.getUser();
-    if (!u?.user?.id) return;
-    await _sb.from(REM_TABLE).upsert({
-      user_id: u.user.id, reminders: data,
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'user_id' });
-  } catch(e) { /* non-fatal, localStorage is source of truth */ }
-}
-async function syncRemindersFromSupabase() {
-  try {
-    const { data: u } = await _sb.auth.getUser();
-    if (!u?.user?.id) return;
-    const { data, error } = await _sb.from(REM_TABLE)
-      .select('reminders').eq('user_id', u.user.id).maybeSingle();
-    if (error || !data?.reminders) return;
-    const remote = data.reminders;
-    const local  = loadRem();
-
-    // ── Timestamp-based merge ──────────────────────────────────────
-    // NEVER blindly let remote overwrite local (`{ ...local, ...remote }`).
-    // If the nurse just confirmed a patient (local = confirmation_called) but
-    // Supabase hasn't received the background sync yet, the stale remote value
-    // would reset the status back to pending → patient reappears → double confirm.
-    // Fix: keep whichever entry has the newer calledAt/snoozeUntil timestamp.
-    const merged = {};
-    const allKeys = new Set([...Object.keys(local), ...Object.keys(remote)]);
-    for (const key of allKeys) {
-      const loc = local[key];
-      const rem = remote[key];
-      if (!loc) { merged[key] = rem; continue; }
-      if (!rem) { merged[key] = loc; continue; }
-      // Both exist — keep the newer one (higher timestamp = more recent action)
-      const locTs = loc.calledAt || loc.snoozeUntil || 0;
-      const remTs = rem.calledAt || rem.snoozeUntil || 0;
-      merged[key] = locTs >= remTs ? loc : rem;
-    }
-
-    const prevStr = JSON.stringify(local);
-    const newStr  = JSON.stringify(merged);
-    if (newStr !== prevStr) {
-      localStorage.setItem(REM_KEY, newStr);
-      updateReminderBadge();
-      if (typeof currentView !== 'undefined' && currentView === 'reminders') renderReminders();
-    }
-  } catch(e) { console.warn('Reminder sync:', e.message); }
-}
-window.syncRemindersFromSupabase = syncRemindersFromSupabase;
 
 // Auto-strip time window comment from a note string (safety net on Record)
 function stripTimeWindow(note) {
@@ -12100,439 +10973,8 @@ function stripTimeWindow(note) {
   return note.replace(TIME_WINDOW_RE, '').trim();
 }
 
-// Calculate "HH:MM-HH:MM, OK" from a start time string like "08:00"
-function calcTimeWindow(startStr) {
-  if (!startStr) return '';
-  // Accept both "8:00" and "8.00" or "800" formats
-  const cleaned = startStr.trim().replace('.', ':').replace(/^(\d{3,4})$/, m =>
-    m.length === 3 ? m[0]+':'+m.slice(1) : m.slice(0,2)+':'+m.slice(2));
-  const [h, m] = cleaned.split(':').map(Number);
-  if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return '';
-  const endH = (h + 2) % 24;
-  const pad  = n => String(n).padStart(2, '0');
-  return `${pad(h)}:${pad(m)}-${pad(endH)}:${pad(m)}, OK`;
-}
-
-function extractApptTime(p) {
-  const dt = p['Appointment Date & Time'];
-  if (!dt) return '';
-  const t = dt.split('T')[1] || '';
-  return t.slice(0, 5); // "08:00"
-}
-
-function getReminderGroups() {
-  const rem    = loadRem();
-  const now    = Date.now();
-  const today  = todayStr();
-  const cutoff = new Date(Date.now() + 21 * 86400000).toISOString().split('T')[0]; // 3 weeks out
-  const g1 = [], g2 = [];
-
-  patients.forEach(p => {
-    if (p['Injection Administered']) return; // already done
-    const fn = String(p['File Number']);
-    const r  = rem[fn] || {};
-    if (r.status === 'called' || r.status === 'confirmation_called') {
-      // For confirmation_called: reset if appointment was re-optimized to a different date/time.
-      // This ensures a patient re-scheduled by the optimizer reappears for a new confirmation call.
-      if (r.status === 'confirmation_called') {
-        const currentApptDT = p['Appointment Date & Time'] || '';
-        if (currentApptDT && r.apptDT && currentApptDT !== r.apptDT) {
-          // New appointment detected — clear stale status so patient reappears
-          delete rem[fn]; saveRem(rem);
-        } else {
-          return; // same appointment, already confirmed-called
-        }
-      } else {
-        return; // called (Group 1) — done
-      }
-    }
-    if (r.status === 'snoozed' && r.snoozeUntil > now) return; // still snoozed
-    if (r.status === 'cancelled') {
-      // Re-appear only if the appointment was changed (patient re-optimized)
-      const currentApptDT = p['Appointment Date & Time'] || '';
-      if (currentApptDT === r.apptDT) return; // same appointment → still cancelled
-      // Different/new appointment → reset and show
-      delete rem[fn]; saveRem(rem);
-    }
-
-    const hasAppt  = !!p['Appointment Date & Time'];
-    const isConf   = !!p['Appointment Confirmed'];
-    const apptDate = hasAppt ? p['Appointment Date & Time'].split('T')[0] : null;
-
-    if (!hasAppt || !isConf) {
-      // Group 1: needs an appointment
-      g1.push({ ...p, _remStatus: r.status || 'pending', _rem: r });
-    } else if (hasAppt && isConf && apptDate && apptDate >= today && apptDate <= cutoff) {
-      // Group 2: scheduled within 3 weeks, needs patient call to confirm
-      g2.push({ ...p, _remStatus: r.status || 'pending', _rem: r });
-    }
-  });
-  // ── Sort groups to match optimized route order ───────────────
-  // Group 2: sort by appointment_date_time ascending.
-  // The scheduler assigns times sequentially in route order (8:30 → 9:00 → 9:30…),
-  // so sorting by datetime gives the exact optimized route order.
-  // When a patient gets "OK" and is removed, the remaining patients stay in order.
-  // Cross-day: earlier dates appear first (Aug 28 before Sep 3).
-  g2.sort((a, b) => {
-    const dtA = a['Appointment Date & Time'] || '';
-    const dtB = b['Appointment Date & Time'] || '';
-    return dtA.localeCompare(dtB);
-  });
-
-  // Group 1: sort by due_date ascending (most overdue / most urgent first),
-  // then alphabetically within the same date.
-  g1.sort((a, b) => {
-    const dA = a['Due Date'] || '9999';
-    const dB = b['Due Date'] || '9999';
-    if (dA !== dB) return dA.localeCompare(dB);
-    return (a['Patient Name'] || '').localeCompare(b['Patient Name'] || '');
-  });
-
-  return { g1, g2 };
-}
-
-function updateReminderBadge() {
-  const badge = document.getElementById('badge-reminders');
-  if (!badge) return;
-  const { g1, g2 } = getReminderGroups();
-  const count = g1.length + g2.length;
-  if (count > 0) { badge.textContent = count > 99 ? '99+' : count; badge.classList.remove('hidden'); }
-  else badge.classList.add('hidden');
-}
-
-function renderReminders() {
-  const container = document.getElementById('reminderContent');
-  if (!container) return;
-  const { g1, g2 } = getReminderGroups();
-  const total = g1.length + g2.length;
-
-  if (!total) {
-    container.innerHTML = `
-      <div class="rem-empty">
-        <div class="rem-empty-icon">🎉</div>
-        <div style="font-weight:700;font-size:15px;margin-bottom:6px">All caught up!</div>
-        <div>No patients waiting. New patients and optimized appointments appear here automatically.</div>
-      </div>`; return;
-  }
-
-  const today = todayStr();
-
-  const renderCard = (p, isGroup2) => {
-    const fn   = String(p['File Number']);
-    const r    = p._rem || {};
-    const name = p['Patient Name'] || '';
-    const ph1  = p['Phone 1'] || '';
-    const ph2  = p['Phone 2'] || '';
-    const due  = p['Due Date'] || '';
-    const apptTime = extractApptTime(p);
-    const init = (name.split(' ').map(w=>w[0]).join('').toUpperCase()||'?').slice(0,2);
-    const noAnsCount = r.noAnswerCount ? ` (${r.noAnswerCount}×)` : '';
-
-    const statusBadge =
-      r.status === 'no_answer' ? `<span class="rem-status-badge no-answer">📵 No answer${noAnsCount}</span>` :
-      r.status === 'declined'  ? `<span class="rem-status-badge declined">❌ Declined</span>` : '';
-
-    const dueLabel = isGroup2
-      ? `📅 Appt: ${p['Appointment Date & Time'] ? new Date(p['Appointment Date & Time']).toLocaleDateString('en-CA',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '—'}`
-      : (due ? (due < today ? `⚠️ Overdue since ${due}` : `Due ${due}`) : 'No due date');
-
-    const apptBlock = isGroup2 && apptTime
-      ? `<div class="rem-appt-time">🕐 ${apptTime} → ${calcTimeWindow(apptTime)}</div>` : '';
-
-    const actionBtns = isGroup2 ? `
-      <button class="rem-btn rem-btn--accepted" onclick="openAcceptForm('${fn}')" title="${apptTime ? 'Confirm — will save '+calcTimeWindow(apptTime)+' to quick note' : 'Enter appointment time'}">
-        ${apptTime ? `✓ OK ${apptTime}` : '✓ OK'}
-      </button>
-      <button class="rem-btn rem-btn--declined" onclick="markDeclined('${fn}')">✗ No</button>
-      <button class="rem-btn rem-btn--snooze"   onclick="toggleSnooze('${fn}')">⏰</button>
-      <button class="rem-btn rem-btn--view"     onclick="goToPatient('${fn}')">👁</button>
-      <button class="rem-btn rem-btn--cancel"   onclick="markCancelled('${fn}','${(p['Appointment Date & Time']||'').replace(/'/g,'')}')">✕</button>
-    ` : `
-      <button class="rem-btn rem-btn--called"    onclick="markCalled('${fn}')">✓ Called</button>
-      <button class="rem-btn rem-btn--no-answer" onclick="markNoAnswer('${fn}')">📵 No</button>
-      <button class="rem-btn rem-btn--snooze"    onclick="toggleSnooze('${fn}')">⏰</button>
-      <button class="rem-btn rem-btn--view"      onclick="goToPatient('${fn}')">👁</button>
-      <button class="rem-btn rem-btn--cancel"    onclick="markCancelled('${fn}','')">✕</button>
-    `;
-
-    const cardClass = [
-      'rem-card',
-      r.status === 'no_answer' ? 'status-no-answer' : '',
-      r.status === 'snoozed'   ? 'status-snoozed'   : '',
-      r.status === 'declined'  ? 'status-declined'   : '',
-      isGroup2                 ? 'needs-confirm'     : ''
-    ].filter(Boolean).join(' ');
-
-    return `<div class="${cardClass}" id="rem-${fn}">
-      <div class="rem-card-head">
-        <div class="rem-avatar${isGroup2?' amber':''}">${esc(init)}</div>
-        <div style="flex:1;min-width:0">
-          <div class="rem-name">${esc(name)}</div>
-          <div class="rem-file">#${fn}</div>
-          <div class="rem-meta">${dueLabel}</div>
-          ${apptBlock}
-        </div>
-        ${statusBadge}
-      </div>
-      ${ph1||ph2 ? `<div class="rem-phone-row">
-        ${ph1 ? `<a class="rem-phone-btn" href="tel:${ph1.replace(/\D/g,'')}">📞 ${esc(ph1)}</a>` : ''}
-        ${ph2 ? `<a class="rem-phone-btn" href="tel:${ph2.replace(/\D/g,'')}">📞 ${esc(ph2)}</a>` : ''}
-      </div>` : ''}
-      <div class="rem-actions">${actionBtns}</div>
-      <!-- Accept form (Group 2 only) -->
-      <div class="accept-form" id="accept-${fn}">
-        <div class="accept-form-label">✓ Patient accepted — enter appointment start time:</div>
-        <div class="accept-form-row">
-          <input type="text" class="accept-time-input" id="atime-${fn}"
-            value="${apptTime}" placeholder="8:00"
-            oninput="updateAcceptPreview('${fn}')"
-            onkeydown="if(event.key==='Enter')confirmAccepted('${fn}')">
-          <div class="accept-preview" id="aprev-${fn}">${calcTimeWindow(apptTime)||'enter time above'}</div>
-          <button class="accept-confirm-btn" onclick="confirmAccepted('${fn}')">✓ Confirm</button>
-        </div>
-      </div>
-      <!-- Snooze picker -->
-      <div class="snooze-picker" id="snooze-${fn}">
-        <span style="font-size:11px;color:var(--text-3);width:100%;margin-bottom:2px">Remind again in:</span>
-        <button class="snooze-opt" onclick="snoozeReminder('${fn}', 0.5)">30 min</button>
-        <button class="snooze-opt" onclick="snoozeReminder('${fn}', 1)">1 hour</button>
-        <button class="snooze-opt" onclick="snoozeReminder('${fn}', 4)">4 hours</button>
-        <button class="snooze-opt" onclick="snoozeReminder('${fn}', 24)">Tomorrow</button>
-        <button class="snooze-opt" onclick="snoozeReminder('${fn}', 72)">3 days</button>
-        <button class="snooze-opt" onclick="snoozeReminder('${fn}', 168)">1 week</button>
-      </div>
-    </div>`;
-  };
-
-  let html = `
-    <div class="reminder-header">
-      <div class="reminder-title">🔔 Call List <span style="font-size:12px;background:var(--red);color:#fff;border-radius:10px;padding:2px 8px;font-weight:700">${total}</span></div>
-      <button onclick="clearCalledReminders()" style="font-size:11px;color:var(--text-3);background:none;border:none;cursor:pointer;padding:4px 8px">Clear called</button>
-    </div>`;
-
-  if (g2.length) {
-    html += `<div class="rem-group-title"><span>📅 Needs Confirmation Call</span><span class="rem-group-badge confirm">${g2.length}</span></div>`;
-
-    // Group by appointment date so each day's patients are clustered with a date label.
-    // Within each day, patients are already sorted by time = route order.
-    let currentDay = null;
-    let routePos   = 0; // position counter across the whole list (for route # badge)
-    g2.forEach(p => {
-      routePos++;
-      const apptDT  = p['Appointment Date & Time'] || '';
-      const dayKey  = apptDT ? apptDT.split('T')[0] : 'unscheduled';
-      const today   = todayStr();
-
-      // Insert a date separator whenever the day changes
-      if (dayKey !== currentDay) {
-        currentDay = dayKey;
-        if (dayKey !== 'unscheduled') {
-          const dayDate  = new Date(dayKey + 'T12:00:00');
-          const isToday  = dayKey === today;
-          const dayLabel = isToday
-            ? 'Today — ' + dayDate.toLocaleDateString('en-CA', { weekday:'long', month:'long', day:'numeric' })
-            : dayDate.toLocaleDateString('en-CA', { weekday:'long', month:'long', day:'numeric' });
-          const dayPatients = g2.filter(q => (q['Appointment Date & Time'] || '').startsWith(dayKey));
-          html += `<div style="
-            display:flex;align-items:center;gap:8px;
-            padding:6px 10px;margin:6px 0 4px;
-            background:${isToday ? 'rgba(45,140,138,.12)' : 'rgba(0,0,0,.04)'};
-            border-left:3px solid ${isToday ? 'var(--teal)' : 'var(--text-3)'};
-            border-radius:6px">
-            <span style="font-size:10px;font-weight:800;color:${isToday ? 'var(--teal-dark)' : 'var(--text-2)'};text-transform:uppercase;letter-spacing:.5px">${dayLabel}</span>
-            <span style="font-size:9px;color:var(--text-3);margin-left:auto">${dayPatients.length} patient${dayPatients.length!==1?'s':''}</span>
-          </div>`;
-        }
-      }
-
-      // Add route-position badge to each card
-      const cardHtml = renderCard(p, true);
-      // Inject a small route-order badge into the card
-      html += cardHtml.replace(
-        'class="rem-card',
-        `data-route-pos="${routePos}" class="rem-card`
-      ).replace(
-        '<div class="rem-card-head">',
-        `<div class="rem-card-head"><span style="position:absolute;top:8px;right:8px;background:var(--navy);color:rgba(255,255,255,.7);font-size:9px;font-weight:800;border-radius:10px;padding:2px 6px;letter-spacing:.3px">#${routePos}</span>`
-      );
-    });
-  }
-  if (g1.length) {
-    html += `<div class="rem-group-title"><span>📞 Needs Appointment</span><span class="rem-group-badge">${g1.length}</span></div>`;
-    html += g1.map(p => renderCard(p, false)).join('');
-  }
-  container.innerHTML = html;
-}
-
-// ── Reminder actions ──────────────────────────────────────────
-function markCalled(fn) {
-  const rem = loadRem();
-  rem[String(fn)] = { status:'called', calledAt: Date.now() };
-  saveRem(rem); renderReminders(); updateReminderBadge();
-  showToast('✓ Marked as called', 'success');
-}
-
-function markCancelled(fn, apptDT) {
-  // Stores the current appointment time alongside status.
-  // If the patient is re-optimized (new apptDT), they reappear automatically.
-  const rem = loadRem();
-  rem[String(fn)] = { status:'cancelled', cancelledAt: Date.now(), apptDT: apptDT || '' };
-  saveRem(rem); renderReminders(); updateReminderBadge();
-  showToast('Removed from call list — reappears when re-optimized', 'info');
-}
-
-function markNoAnswer(fn) {
-  const rem = loadRem();
-  const ex  = rem[String(fn)] || {};
-  rem[String(fn)] = { status:'no_answer', noAnswerCount:(ex.noAnswerCount||0)+1, lastAttempt:Date.now() };
-  saveRem(rem); renderReminders(); updateReminderBadge();
-  showToast('📵 No answer recorded', 'warn');
-}
-
-async function markDeclined(fn) {
-  const rem = loadRem();
-  rem[String(fn)] = { status:'declined', declinedAt: Date.now() };
-  saveRem(rem);
-  renderReminders(); updateReminderBadge();
-  showToast('❌ Declined — recorded on the reminder', 'warn');
-}
-
-function snoozeReminder(fn, hours) {
-  const rem = loadRem();
-  rem[String(fn)] = { status:'snoozed', snoozeUntil: Date.now() + hours*3600000 };
-  saveRem(rem);
-  document.getElementById('snooze-'+fn)?.classList.remove('open');
-  renderReminders(); updateReminderBadge();
-  const label = hours < 1 ? '30 min' : hours===1 ? '1 hour' : hours<24 ? `${hours}h` : `${hours/24} day(s)`;
-  showToast(`⏰ Snoozed ${label}`, 'info');
-}
-
-function toggleSnooze(fn) {
-  document.getElementById('snooze-'+fn)?.classList.toggle('open');
-}
-
-// ── Accept flow ───────────────────────────────────────────────
-function openAcceptForm(fn) {
-  // If the appointment time is already pre-filled by the scheduler,
-  // confirm directly — no second click needed.
-  // Only show the manual form if the time is missing or invalid.
-  const inp = document.getElementById('atime-'+fn);
-  const preFilledTime = (inp?.value || '').trim();
-  const preFilledWin  = preFilledTime ? calcTimeWindow(preFilledTime) : '';
-
-  if (preFilledWin) {
-    // Pre-filled time is valid → confirm directly, skip the form
-    confirmAccepted(fn);
-    return;
-  }
-
-  // No valid pre-filled time → open the manual entry form
-  const form = document.getElementById('accept-'+fn);
-  if (!form) return;
-  form.classList.toggle('open');
-  if (form.classList.contains('open')) {
-    inp?.focus(); inp?.select();
-    updateAcceptPreview(fn);
-  }
-}
-
-function updateAcceptPreview(fn) {
-  const inp  = document.getElementById('atime-'+fn);
-  const prev = document.getElementById('aprev-'+fn);
-  if (!inp || !prev) return;
-  const win = calcTimeWindow(inp.value.trim());
-  prev.textContent = win || 'e.g. 8:00';
-}
-
-async function confirmAccepted(fn) {
-  const inp     = document.getElementById('atime-'+fn);
-  const time    = (inp?.value || '').trim();
-  if (!time)    { showToast('Enter appointment start time', 'warn'); inp?.focus(); return; }
-  const timeWin = calcTimeWindow(time);
-  if (!timeWin) { showToast('Invalid time — use format 8:00 or 14:30', 'warn'); inp?.focus(); return; }
-
-  // Double-call guard (2 s)
-  const guardKey = '_confirmGuard_' + fn;
-  if (window[guardKey] && Date.now() - window[guardKey] < 2000) return;
-  window[guardKey] = Date.now();
-
-  const pat = patients.find(pt => String(pt['File Number']) === String(fn));
-
-  // ── NUCLEAR NOTE STORAGE — attach directly to patient object ──────────
-  // renderCard(p) reads p._confirmedNote first. Since renderPatientList()
-  // iterates the SAME patients[] objects, this is 100% reliable. No cache
-  // layer, no async timing, no storage API — just the patient object itself.
-  if (pat) {
-    pat._confirmedNote = timeWin;
-    pat['Appointment Confirmed']  = true;
-    pat['Injection Administered'] = false;
-  }
-
-  // Also store in all backup layers
-  _savePendingNote(fn, timeWin);
-  _quickNotesCache[String(fn)] = timeWin;
-
-  // ── Reminder system ────────────────────────────────────────────────────
-  const rem = loadRem();
-  rem[String(fn)] = { status:'confirmation_called', calledAt: Date.now(),
-                       timeWindow: timeWin, apptDT: pat?.['Appointment Date & Time'] || '' };
-  saveRem(rem);
-
-  // ── Re-render reminders (patient disappears) ───────────────────────────
-  renderReminders();
-  updateReminderBadge();
-  document.getElementById('accept-'+fn)?.classList.remove('open');
-  showToast(`✅ ${pat?.['Patient Name'] || '#'+fn} confirmed — "${timeWin}" added to notes`, 'success');
-
-  // ── Async saves (non-blocking) ─────────────────────────────────────────
-  const current = getQuickNote(fn) || '';
-  const newNote = timeWin + (current && !current.startsWith(timeWin) ? '\n' + current : '');
-  try { await _saveNoteDB(fn, newNote); } catch(e) {}
-
-  _lastLocalUpdateTs = Date.now(); // suppress real-time listener
-
-  try {
-    const updateQ = pat?.id
-      ? _sb.from('patients').update({ appointment_confirmed: true, injection_administered: false }).eq('id', pat.id)
-      : _sb.from('patients').update({ appointment_confirmed: true, injection_administered: false }).eq('file_number', String(fn));
-    await updateQ;
-  } catch(e) {}
-
-  // ── Refresh patient list — p._confirmedNote ensures note shows in card ─
-  if (typeof renderPatientList === 'function') renderPatientList();
-
-  // ── Also directly set DOM textarea just in case ────────────────────────
-  try {
-    const ta = document.querySelector(`#narea-${fn} textarea`);
-    if (ta) ta.value = timeWin;
-    const nb = document.querySelector(`.note-icon-btn[data-fnum="${fn}"]`);
-    if (nb) nb.classList.add('has-note');
-  } catch(e) {}
-}
-
-function clearCalledReminders() {
-  const rem = loadRem();
-  for (const fn of Object.keys(rem)) {
-    if (rem[fn].status === 'called' || rem[fn].status === 'confirmation_called') delete rem[fn];
-  }
-  saveRem(rem); renderReminders(); updateReminderBadge();
-}
-
 // ── Expose globally ───────────────────────────────────────────
 window.goToPatient       = goToPatient;
-window.markCalled          = markCalled;
-window.markCancelled       = markCancelled;
-window.markNoAnswer        = markNoAnswer;
-window.markDeclined        = markDeclined;
-window.snoozeReminder      = snoozeReminder;
-window.toggleSnooze        = toggleSnooze;
-window.openAcceptForm      = openAcceptForm;
-window.updateAcceptPreview = updateAcceptPreview;
-window.confirmAccepted     = confirmAccepted;
-window.clearCalledReminders = clearCalledReminders;
-window.renderReminders     = renderReminders;
-window.updateReminderBadge = updateReminderBadge;
-window.calcTimeWindow      = calcTimeWindow;
 window.stripTimeWindow     = stripTimeWindow;
 
 
