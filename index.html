@@ -1329,6 +1329,83 @@ body.mm-select .mm-bar { display: flex; }
   html:not([data-theme="light"]) .cm-rail.today, html:not([data-theme="light"]) .cm-rail.today b, html:not([data-theme="light"]) .cm-chip.today { color: var(--teal-2); }
   html:not([data-theme="light"]) .cm-who small .tx { color: #7FD3A4; }
 }
+/* ── Reports v2 (Dec 6, 2026): Month in review · Compare · Checks ── */
+.rv2-seg { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 3px; gap: 2px; margin-bottom: 10px; }
+.rv2-seg button { flex: 1; border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 12.5px; font-weight: 800; padding: 8px 6px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+.rv2-seg button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.rv2-seg button b { display: inline-block; min-width: 16px; padding: 0 5px; margin-left: 3px; border-radius: 999px; background: #E39B22; color: #fff; font-size: 10.5px; }
+.rv2-seg button b:empty { display: none; }
+.rv2-seg--sm { flex: 0 0 auto; margin: 0; }
+.rv2-seg--sm button { flex: 0 0 auto; padding: 6px 12px; }
+.rv2-bar { display: flex; gap: 8px; margin-bottom: 8px; }
+.rv2-bar > * { flex: 1; min-width: 0; }
+.rv2-bar input[type=month] { flex: 0 0 44%; }
+.rv2-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+.rv2-chips::-webkit-scrollbar { display: none; }
+.rv2-chip { flex: 0 0 auto; border: 1px solid var(--border); background: var(--card); color: var(--text-2); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.rv2-chip b { margin-left: 3px; color: var(--text-3); }
+.rv2-chip.on { border-color: var(--teal); background: var(--teal-light); color: var(--teal-dark); }
+.rv2-chip.on b { color: var(--teal-dark); }
+.rv2-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 4px 0 10px; }
+.rv2-kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; text-align: center; }
+.rv2-kpi b { display: block; font-size: 19px; font-weight: 800; color: var(--text); }
+.rv2-kpi b.warn { color: #C27C0E; } .rv2-kpi b.bad { color: var(--red); }
+.rv2-kpi span { font-size: 10.5px; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: .03em; }
+.rv2-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.rv2-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.rv2-actions button { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.rv2-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; font-size: 13px; }
+.rv2-tbl th { text-align: left; font-size: 11px; font-weight: 800; color: var(--text-2); text-transform: uppercase; letter-spacing: .03em; padding: 8px 8px; background: var(--bg); border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; }
+.rv2-tbl td { padding: 8px 8px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+.rv2-tbl tr:last-child td { border-bottom: 0; }
+.rv2-tbl tbody tr { cursor: pointer; }
+.rv2-tbl td b { display: block; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rv2-tbl td small, .rv2-c small { display: block; font-size: 11.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rv2-fl { margin-top: 3px; display: flex; gap: 3px; flex-wrap: wrap; }
+.rv2-b { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.rv2-b--ok { background: #E3F4EA; color: #1F7A4A; } .rv2-b--info { background: var(--teal-light); color: var(--teal-dark); }
+.rv2-b--warn { background: #FCF0D9; color: #9A5B06; } .rv2-b--bad { background: #FBE4E4; color: #B42828; } .rv2-b--mute { background: var(--bg); color: var(--text-2); border: 1px solid var(--border); }
+.rv2-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.rv2-c { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+.rv2-c > b { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
+.rv2-c > small { margin: 2px 0 8px; }
+.rv2-empty { text-align: center; padding: 28px 12px; color: var(--text-2); font-weight: 700; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.rv2-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.rv2-h { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+.rv2-h small { font-weight: 600; color: var(--text-2); margin-left: 4px; }
+.rv2-card textarea { font-family: ui-monospace, Menlo, monospace; font-size: 12px; width: 100%; box-sizing: border-box; }
+.rv2-sub { font-size: 12px; color: var(--text-2); margin-top: 6px; }
+.rv2-drop { display: flex; align-items: center; justify-content: center; min-height: 64px; border: 1.5px dashed var(--border); border-radius: 10px; color: var(--text-2); font-weight: 700; font-size: 13px; cursor: pointer; }
+.rv2-check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text); margin: 4px 2px 10px; }
+.rv2-grp { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-top: 8px; overflow: hidden; }
+.rv2-gh { padding: 8px 12px; font-size: 12.5px; font-weight: 800; background: var(--bg); border-bottom: 1px solid var(--border); }
+.rv2-gh b { margin-left: 4px; }
+.rv2-gh--warn { color: #9A5B06; } .rv2-gh--bad { color: #B42828; } .rv2-gh--info { color: var(--teal-dark); }
+.rv2-li { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; }
+.rv2-li:last-child { border-bottom: 0; }
+.rv2-li small { font-size: 11.5px; font-weight: 600; color: var(--text-2); }
+.rv2-chk { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
+.rv2-chk summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 800; color: var(--text); }
+.rv2-chk summary::-webkit-details-marker { display: none; }
+.rv2-chk summary small { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-2); margin-top: 1px; }
+.rv2-chk summary > b { flex: 0 0 auto; min-width: 26px; text-align: center; padding: 2px 8px; border-radius: 999px; font-size: 12.5px; }
+.rv2-chk summary > b.warn { background: #FCF0D9; color: #9A5B06; } .rv2-chk summary > b.ok { background: #E3F4EA; color: #1F7A4A; }
+.rv2-chk[open] summary { border-bottom: 1px solid var(--border); }
+[data-theme="dark"] .rv2-b--ok, [data-theme="dark"] .rv2-chk summary > b.ok { background: rgba(61,154,107,.22); color: #7FD3A4; }
+[data-theme="dark"] .rv2-b--warn, [data-theme="dark"] .rv2-chk summary > b.warn { background: rgba(224,160,48,.2); color: #F2C46B; }
+[data-theme="dark"] .rv2-b--bad { background: rgba(224,90,90,.2); color: #F08A8A; }
+[data-theme="dark"] .rv2-b--info, [data-theme="dark"] .rv2-chip.on { background: color-mix(in srgb, var(--teal) 22%, transparent); color: var(--teal-2); }
+[data-theme="dark"] .rv2-gh--warn { color: #F2C46B; } [data-theme="dark"] .rv2-gh--bad { color: #F08A8A; } [data-theme="dark"] .rv2-gh--info, [data-theme="dark"] .rv2-chip.on b { color: var(--teal-2); }
+[data-theme="dark"] .rv2-kpi b.warn { color: #F2C46B; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .rv2-b--ok, html:not([data-theme="light"]) .rv2-chk summary > b.ok { background: rgba(61,154,107,.22); color: #7FD3A4; }
+  html:not([data-theme="light"]) .rv2-b--warn, html:not([data-theme="light"]) .rv2-chk summary > b.warn { background: rgba(224,160,48,.2); color: #F2C46B; }
+  html:not([data-theme="light"]) .rv2-b--bad { background: rgba(224,90,90,.2); color: #F08A8A; }
+  html:not([data-theme="light"]) .rv2-b--info, html:not([data-theme="light"]) .rv2-chip.on { background: color-mix(in srgb, var(--teal) 22%, transparent); color: var(--teal-2); }
+  html:not([data-theme="light"]) .rv2-gh--warn { color: #F2C46B; } html:not([data-theme="light"]) .rv2-gh--bad { color: #F08A8A; }
+  html:not([data-theme="light"]) .rv2-gh--info, html:not([data-theme="light"]) .rv2-chip.on b { color: var(--teal-2); }
+  html:not([data-theme="light"]) .rv2-kpi b.warn { color: #F2C46B; }
+}
 /* ── Text the patient (bilingual SMS) — Nov 26, 2026 ── */
 .sms-btn { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
   color: #2E7D55; background: linear-gradient(150deg, color-mix(in srgb, #3D9A6B 21%, #fff) 0%, color-mix(in srgb, #3D9A6B 33%, #fff) 100%);
@@ -1652,7 +1729,7 @@ stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 .quick-action-btn:active { transform: scale(0.96) translateY(0); }
 
 /* ========== REPORT VIEW ========== */
-#reportView { padding: 0.75rem; margin-top: var(--search-area-h); }
+#reportView { padding: 0.75rem; margin-top: 4px; }   /* the search bar is hidden on Reports — no gap for it (Dec 6, 2026) */
 .report-controls {
   background: var(--card);
   border-radius: var(--radius);
@@ -3326,312 +3403,66 @@ a:focus:not(:focus-visible) { outline: none; }
 <!-- REPORT VIEW -->
 <div id="reportView" class="hidden">
 
-  <!-- Report type tabs -->
-  <div style="display:flex;gap:6px;padding:0 0 10px">
-    <button id="rptTabDaily" class="rpt-tab rpt-tab--active" onclick="switchReportTab('daily')">
-      📋 Daily Report
-    </button>
-    <button id="rptTabMonthly" class="rpt-tab" onclick="switchReportTab('monthly')">
-      📅 Monthly Due Report
-    </button>
-    <button id="rptTabCustom" class="rpt-tab" onclick="switchReportTab('custom')">
-      🔍 Custom Filter
-    </button>
-    <button id="rptTabNextmonth" class="rpt-tab" onclick="switchReportTab('nextmonth')">
-      📆 Next Month Review
-    </button>
-    <button id="rptTabMireview" class="rpt-tab" onclick="switchReportTab('mireview')">
-      🔎 Quick Look
-    </button>
-    <button id="rptTabConfirmed" class="rpt-tab" onclick="switchReportTab('confirmed')">
-      📌 Confirmed Appts
-    </button>
-    <button id="rptTabAddresses" class="rpt-tab" onclick="switchReportTab('addresses')">
-      📍 Addresses
-    </button>
+  <!-- ══ REPORTS (rebuilt Dec 6, 2026): Month in review · Compare with Excel · Checks ══ -->
+  <div class="rv2-seg" id="rv2Mode">
+    <button class="on" data-m="month" onclick="rv2SetMode('month')">📅 Month in review</button>
+    <button data-m="cmp" onclick="rv2SetMode('cmp')">⇄ Compare</button>
+    <button data-m="chk" onclick="rv2SetMode('chk')">🩺 Checks <b id="rv2ChkN"></b></button>
   </div>
 
-  <!-- DAILY controls -->
-  <div id="rptControlsDaily" class="report-controls">
-    <div style="font-size:11px;color:var(--text-2);margin-bottom:10px">
-      Shows patients whose injection was administered on the selected date.
-    </div>
-    <div class="form-row" style="margin-bottom:10px">
-      <label class="form-label">Date</label>
-      <input class="form-control" type="date" id="rptDailyDate" style="max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-width:0">
-    </div>
-    <div class="form-row" style="margin-bottom:10px">
-      <label class="form-label">Status Filter</label>
-      <select class="form-control" id="rptDailyStatus">
-        <option value="all">All patients</option>
-        <option value="seen">Injection administered</option>
-        <option value="confirmed">Appointment confirmed</option>
-      </select>
-    </div>
-    <button class="run-report-btn" id="generateReportBtnDaily">🔍 Generate Daily Report</button>
+  <div class="rv2-bar">
+    <input type="month" id="rv2Month" class="form-control" onchange="rv2Render()">
+    <select id="rv2Basis" class="form-control" onchange="rv2Render()" title="Which date puts a patient in this month">
+      <option value="any">Any date in month</option>
+      <option value="due">Due date in month</option>
+      <option value="inj">Injected in month</option>
+      <option value="appt">Appointment in month</option>
+    </select>
   </div>
 
-  <!-- MONTHLY controls -->
-  <div id="rptControlsMonthly" class="report-controls hidden">
-    <div style="font-size:11px;color:var(--text-2);margin-bottom:10px">
-      Shows all patients whose due date falls within the selected month.
-    </div>
-    <div class="form-row-2">
-      <div class="form-row">
-        <label class="form-label">Month</label>
-        <select class="form-control" id="rptMonth">
-          <option value="01">January</option><option value="02">February</option>
-          <option value="03">March</option><option value="04">April</option>
-          <option value="05" selected>May</option><option value="06">June</option>
-          <option value="07">July</option><option value="08">August</option>
-          <option value="09">September</option><option value="10">October</option>
-          <option value="11">November</option><option value="12">December</option>
-        </select>
+  <!-- MONTH IN REVIEW -->
+  <div id="rv2PMonth">
+    <input id="rv2Search" class="form-control" placeholder="Search name, file #, address" oninput="rv2Render()" style="margin-bottom:8px">
+    <div class="rv2-chips" id="rv2Chips"></div>
+    <div class="rv2-kpis" id="rv2Kpis"></div>
+    <div class="rv2-row">
+      <div class="rv2-seg rv2-seg--sm" id="rv2View">
+        <button class="on" data-v="list" onclick="rv2SetView('list')">☰ List</button>
+        <button data-v="cards" onclick="rv2SetView('cards')">▦ Cards</button>
       </div>
-      <div class="form-row">
-        <label class="form-label">Year</label>
-        <select class="form-control" id="rptYear">
-          <option value="2025">2025</option>
-          <option value="2026" selected>2026</option>
-          <option value="2027">2027</option>
-          <option value="2028">2028</option>
-        </select>
+      <div class="rv2-actions">
+        <button onclick="rv2ExportXls()">📗 Excel</button>
+        <button onclick="rv2Copy()">📋 Copy</button>
+        <button onclick="rv2Print()">🖨 Print</button>
       </div>
     </div>
-    <button class="run-report-btn" onclick="generateMonthlyReport()">🔍 Generate Monthly Report</button>
+    <div id="rv2Out"></div>
   </div>
 
-  <!-- CUSTOM controls -->
-  <div id="rptControlsCustom" class="report-controls hidden">
-    <div style="font-size:11px;background:var(--teal-light);border:1px solid #B2DADA;border-radius:6px;padding:8px 10px;color:var(--teal-dark);margin-bottom:10px">
-      Date range always filters by <strong>Due Date</strong>
+  <!-- COMPARE -->
+  <div id="rv2PCmp" class="hidden">
+    <div class="rv2-card">
+      <div class="rv2-h">1 · Apple Notes <small>paste the lines from your note (optional)</small></div>
+      <textarea id="rv2Notes" class="form-control" rows="5" placeholder="Name 12345, 30 mg x 3, address, phone, right side, 3 July 2026, …" oninput="rv2NotesInfo()"></textarea>
+      <div id="rv2NotesInfo" class="rv2-sub"></div>
     </div>
-    <div class="quick-report-btns">
-      <button class="quick-report-btn" data-quick="dueToday">📅 Due Today</button>
-      <button class="quick-report-btn" data-quick="thisWeek">📅 This Week</button>
-      <button class="quick-report-btn" data-quick="nextMonth">📅 Next 30 Days</button>
-      <button class="quick-report-btn" data-quick="noRepeatsLeft">💊 No Doses Left</button>
-      <button class="quick-report-btn" data-quick="pendingPatients">⏳ Pending</button>
-      <button class="quick-report-btn" data-quick="cppPatients">🩺 CPP Only</button>
-      <button class="quick-report-btn" data-quick="tempPatients">📋 Temporary</button>
+    <div class="rv2-card">
+      <div class="rv2-h">2 · Contractor Excel <small>read on this device only, never uploaded</small></div>
+      <label class="rv2-drop" id="rv2Drop">
+        <input type="file" id="rv2File" accept=".xlsx" onchange="rv2LoadExcel(this.files[0])" hidden>
+        <span id="rv2DropTxt">📂 Choose the .xlsx file</span>
+      </label>
+      <div id="rv2XlsInfo" class="rv2-sub"></div>
     </div>
-    <div class="form-row-2 date-range-row">
-      <div class="form-row">
-        <label class="form-label">Due Date From</label>
-        <input class="form-control date-input-mobile" type="date" id="reportDateFrom">
-      </div>
-      <div class="form-row">
-        <label class="form-label">Due Date To</label>
-        <input class="form-control date-input-mobile" type="date" id="reportDateTo">
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px">
-      <div class="form-row">
-        <label class="form-label">Also Filter By</label>
-        <select class="form-control" id="reportField">
-          <option value="none">— None —</option>
-          <option value="dose_prescribed">Dose</option>
-          <option value="doses_remaining">Doses Remaining</option>
-          <option value="assignment_type">Type</option>
-          <option value="pending">Pending</option>
-          <option value="cpp">CPP Patient</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <label class="form-label">Condition</label>
-        <select class="form-control" id="reportCondition">
-          <option value="equals">Equals</option>
-          <option value="contains">Contains</option>
-          <option value="greater">Greater than</option>
-          <option value="less">Less than</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <label class="form-label">Value</label>
-        <input class="form-control" type="text" id="reportValue" placeholder="e.g. 22.5">
-      </div>
-    </div>
-    <button class="run-report-btn" id="generateReportBtnCustom">🔍 Run Custom Report</button>
+    <label class="rv2-check"><input type="checkbox" id="rv2UseVapiq" checked> Also compare with VaPiq (patients in the month above)</label>
+    <button class="run-report-btn" onclick="rv2Compare()">⇄ Compare</button>
+    <div id="rv2CmpOut"></div>
   </div>
 
-  <!-- Export bar -->
-  <div id="reportExportBar" style="display:none;background:var(--card);border-radius:var(--radius);padding:10px 14px;border:1.5px solid var(--border);margin-bottom:10px;align-items:center;gap:8px;flex-wrap:wrap">
-    <span style="font-weight:700;font-size:14px" id="reportCount">0 patients</span>
-    <div style="flex:1"></div>
-    <button onclick="exportReportXLSX()" style="display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:7px;background:linear-gradient(135deg,#1D6F42,#1A5C37);color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer">📗 Excel</button>
-    <button onclick="exportReportCSV()" style="display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:7px;background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer">📋 CSV</button>
-    <button onclick="printReport()" style="display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:7px;background:var(--bg);color:var(--text);font-size:12px;font-weight:700;border:1.5px solid var(--border);cursor:pointer">🖨️ Print</button>
+  <!-- CHECKS -->
+  <div id="rv2PChk" class="hidden">
+    <div id="rv2ChkOut"></div>
   </div>
-
-  
-
-  <!-- MONTH IN REVIEW controls -->
-  <div id="rptControlsMireview" class="report-controls hidden">
-    <div style="font-size:11px;color:var(--text-2);margin-bottom:10px">
-      Quick operational overview of all patients for the selected month — Name, File #, Address.
-      Confirmed appointments appear first.
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <div style="flex:1;min-width:120px">
-        <label class="form-label">Month</label>
-        <select class="form-control" id="mirMonth">
-          <option value="01">January</option><option value="02">February</option>
-          <option value="03">March</option><option value="04">April</option>
-          <option value="05">May</option><option value="06">June</option>
-          <option value="07">July</option><option value="08">August</option>
-          <option value="09">September</option><option value="10">October</option>
-          <option value="11">November</option><option value="12">December</option>
-        </select>
-      </div>
-      <div style="flex:1;min-width:90px">
-        <label class="form-label">Year</label>
-        <select class="form-control" id="mirYear">
-          <option value="2024">2024</option>
-          <option value="2025">2025</option>
-          <option value="2026" selected>2026</option>
-          <option value="2027">2027</option>
-          <option value="2028">2028</option>
-        </select>
-      </div>
-    </div>
-    <div style="margin-bottom:10px">
-      <label class="form-label">Quick search</label>
-      <input type="text" id="mirSearch" class="form-control" placeholder="Filter by name, file #, or address…"
-        oninput="_debouncedMirSearch()" style="font-size:13px">
-    </div>
-    <button class="btn-primary" onclick="generateMonthInReview()"
-      style="width:100%;padding:10px;border-radius:8px;border:none;
-             background:linear-gradient(135deg,var(--teal),var(--teal-dark));
-             color:#fff;font-size:13px;font-weight:700;cursor:pointer">
-      🗓 Load Month in Review
-    </button>
-  </div>
-
-  <!-- NEXT MONTH REVIEW controls -->
-  <div id="rptControlsNextmonth" class="report-controls hidden">
-    <div style="font-size:11px;color:var(--text-2);margin-bottom:10px">
-      Shows ALL patients (Active, Pending, Archived) whose Due Date falls in the selected month — for planning and scheduling.
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <div style="flex:1;min-width:120px">
-        <label class="form-label">Month</label>
-        <select class="form-control" id="rptNmMonth">
-          <option value="01">January</option><option value="02">February</option>
-          <option value="03">March</option><option value="04">April</option>
-          <option value="05">May</option><option value="06">June</option>
-          <option value="07">July</option><option value="08">August</option>
-          <option value="09">September</option><option value="10">October</option>
-          <option value="11">November</option><option value="12">December</option>
-        </select>
-      </div>
-      <div style="flex:1;min-width:90px">
-        <label class="form-label">Year</label>
-        <select class="form-control" id="rptNmYear">
-          <option value="2024">2024</option>
-          <option value="2025">2025</option>
-          <option value="2026" selected>2026</option>
-          <option value="2027">2027</option>
-          <option value="2028">2028</option>
-        </select>
-      </div>
-    </div>
-    <button class="btn-primary" onclick="generateReport()"
-      style="width:100%;padding:10px;border-radius:8px;border:none;
-             background:linear-gradient(135deg,var(--teal),var(--teal-dark));
-             color:#fff;font-size:13px;font-weight:700;cursor:pointer">
-      📆 Generate Next Month Review
-    </button>
-  </div>
-
-  <!-- CONFIRMED APPOINTMENTS controls -->
-  <div id="rptControlsConfirmed" class="report-controls hidden">
-    <div style="font-size:11px;color:var(--text-2);margin-bottom:10px">
-      Shows all patients with a <strong>confirmed appointment</strong> within the selected period.
-    </div>
-    <div class="form-row-2">
-      <div class="form-row">
-        <label class="form-label">Month</label>
-        <select class="form-control" id="confMonth">
-          <option value="">— Any —</option>
-          <option value="01">January</option><option value="02">February</option>
-          <option value="03">March</option><option value="04">April</option>
-          <option value="05">May</option><option value="06">June</option>
-          <option value="07">July</option><option value="08">August</option>
-          <option value="09">September</option><option value="10">October</option>
-          <option value="11">November</option><option value="12">December</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <label class="form-label">Year</label>
-        <select class="form-control" id="confYear">
-          <option value="">— Any —</option>
-          <option value="2025">2025</option>
-          <option value="2026" selected>2026</option>
-          <option value="2027">2027</option>
-          <option value="2028">2028</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-row-2 date-range-row" style="margin-top:8px">
-      <div class="form-row">
-        <label class="form-label">Appt Date From</label>
-        <input class="form-control date-input-mobile" type="date" id="confDateFrom">
-      </div>
-      <div class="form-row">
-        <label class="form-label">Appt Date To</label>
-        <input class="form-control date-input-mobile" type="date" id="confDateTo">
-      </div>
-    </div>
-    <button class="run-report-btn" onclick="generateConfirmedReport()" style="margin-top:10px">
-      📌 Generate Confirmed Appointments Report
-    </button>
-  </div>
-
-  <!-- ADDRESSES EXTRACTION controls -->
-  <div id="rptControlsAddresses" class="report-controls hidden">
-    <div style="font-size:11px;color:var(--text-2);margin-bottom:10px">
-      Extracts patient <strong>Name · File # · Address</strong> for any period. Copy addresses as plain text with one click.
-    </div>
-    <div class="form-row-2">
-      <div class="form-row">
-        <label class="form-label">Month</label>
-        <select class="form-control" id="addrMonth">
-          <option value="">— Any —</option>
-          <option value="01">January</option><option value="02">February</option>
-          <option value="03">March</option><option value="04">April</option>
-          <option value="05">May</option><option value="06">June</option>
-          <option value="07">July</option><option value="08">August</option>
-          <option value="09">September</option><option value="10">October</option>
-          <option value="11">November</option><option value="12">December</option>
-        </select>
-      </div>
-      <div class="form-row">
-        <label class="form-label">Year</label>
-        <select class="form-control" id="addrYear">
-          <option value="">— Any —</option>
-          <option value="2025">2025</option>
-          <option value="2026" selected>2026</option>
-          <option value="2027">2027</option>
-          <option value="2028">2028</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-row-2 date-range-row" style="margin-top:8px">
-      <div class="form-row">
-        <label class="form-label">Due Date From</label>
-        <input class="form-control date-input-mobile" type="date" id="addrDateFrom">
-      </div>
-      <div class="form-row">
-        <label class="form-label">Due Date To</label>
-        <input class="form-control date-input-mobile" type="date" id="addrDateTo">
-      </div>
-    </div>
-    <button class="run-report-btn" onclick="generateAddressesReport()" style="margin-top:10px">
-      📍 Addresses Extraction
-    </button>
-  </div>
-
-<div id="reportOutput"></div>
 </div>
 
 <!-- BOTTOM NAV -->
@@ -6317,6 +6148,7 @@ function switchView(view) {
     renderDashboard();
   } else if (view === 'report') {
     reportView.classList.remove('hidden');
+    if (typeof rv2Init === 'function') rv2Init();
     searchArea.classList.add('hidden');
   } else if (view === 'invoice') {
     invoiceView.classList.remove('hidden');
@@ -13110,5 +12942,366 @@ window.stripTimeWindow     = stripTimeWindow;
     <small>Release to extract patient data</small>
   </div>
 </div>
+<script>
+// ══ REPORTS v2 — Dec 6, 2026 ══════════════════════════════════════════════════
+// Month in review (everyone, incl. on hold / NMR / 1 time only), list or cards, Excel/Copy/Print;
+// Compare (Apple Notes × contractor Excel × VaPiq) with the updated Excel download; Checks (unbilled
+// visits, prescription renewals, lost to follow-up, missing info). Read-only: nothing here changes a patient.
+const RV2 = { mode: 'month', view: 'list', chip: 'all', sort: { k: 'date', dir: 1 }, rows: [],
+              xls: null, cmp: null };
+const RV2_ST = { inj: ['Injected', 'ok'], sch: ['Scheduled', 'info'], missed: ['Missed', 'bad'], nob: ['Not booked', 'warn'], hold: ['On hold', 'mute'] };
+const RV2_CHIPS = [['all', 'Everyone'], ['inj', 'Injected'], ['sch', 'Scheduled'], ['nob', 'Not booked'], ['missed', 'Missed'],
+                   ['hold', 'On hold'], ['nmr', 'No more repeats'], ['one', '1 time only'], ['cpp', 'CPP']];
+const rv2Esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const rv2Today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const rv2Day = d => d ? new Date(d.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-CA', { day: 'numeric', month: 'short' }) : '—';
+const rv2Fn = p => String(p['File Number'] || '').trim();
+const rv2Note = p => { try { return String(getQuickNote(rv2Fn(p)) || p._confirmedNote || ''); } catch { return ''; } };
+const rv2Recs = p => { try { return getAllInjectionRecords(p) || []; } catch { return []; } };
+const rv2Month = () => document.getElementById('rv2Month')?.value || rv2Today().slice(0, 7);
+const rv2MonthName = m => new Date(m + '-15T12:00:00').toLocaleDateString('en-CA', { month: 'long', year: 'numeric' });
+function rv2Flags(p) {
+  const txt = (p['Special Instructions'] || '') + '\n' + rv2Note(p);
+  const left = parseInt(p['Doses Remaining']);
+  return {
+    nmr: left === 0 || /no\s+more\s+repeat|no\s+repeats?\s+left|\bnmr\b/i.test(txt),
+    one: /\b(?:1|one)\s*time\s*only\b|\bx\s*1\s*only\b|\b1\s+only\b/i.test(txt),
+    cpp: !!p['CPP Patient'],
+    hold: !!p['Archived'],
+  };
+}
+// Where a patient stands for month m (YYYY-MM)
+function rv2Row(p, m) {
+  const inM = d => !!d && String(d).slice(0, 7) === m;
+  const today = rv2Today();
+  const recs = rv2Recs(p).filter(r => inM(r.date)).sort((a, b) => a.date.localeCompare(b.date));
+  const appt = String(p['Appointment Date & Time'] || '').slice(0, 10);
+  const conf = !!(p['Appointment Confirmed'] && appt);
+  const due = /^\d{4}-\d{2}-\d{2}$/.test(p['Due Date'] || '') ? p['Due Date'] : '';
+  const hit = { due: inM(due), inj: recs.length > 0, appt: inM(appt) };
+  let st, date;
+  if (hit.inj) { st = 'inj'; date = recs[recs.length - 1].date; }
+  else if (p['Archived']) { st = 'hold'; date = due || appt; }
+  else if (conf && appt >= today) { st = 'sch'; date = appt; }
+  else if (conf) { st = 'missed'; date = appt; }
+  else { st = 'nob'; date = due; }
+  const all = rv2Recs(p).map(r => r.date).sort();
+  return { p, fn: rv2Fn(p), name: p['Patient Name'] || '', st, date, hit, f: rv2Flags(p),
+           dose: p['Dose Prescribed'] ? `${p['Dose Prescribed']} mg` : '', left: p['Doses Remaining'] ?? '', total: p['Total Doses'] ?? '',
+           due, appt: conf ? p['Appointment Date & Time'] : '', last: all[all.length - 1] || '', site: (recs[recs.length - 1] || {}).site || '' };
+}
+function rv2MonthRows() {
+  const m = rv2Month(), basis = document.getElementById('rv2Basis')?.value || 'any';
+  return patients.map(p => rv2Row(p, m)).filter(r => basis === 'any' ? (r.hit.due || r.hit.inj || r.hit.appt) : r.hit[basis]);
+}
+function rv2Filtered() {
+  const q = (document.getElementById('rv2Search')?.value || '').trim().toLowerCase();
+  let rows = RV2.rows.filter(r => {
+    const c = RV2.chip;
+    if (c !== 'all' && !(r.st === c || r.f[c])) return false;
+    if (q && ![r.name, r.fn, r.p['Address']].some(v => String(v || '').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const { k, dir } = RV2.sort;
+  const key = { date: r => r.date || '9999', name: r => r.name.toLowerCase(), dose: r => parseFloat(r.dose) || 0, st: r => r.st }[k];
+  return rows.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0) * dir || a.name.localeCompare(b.name));
+}
+const rv2Badge = (t, c) => `<span class="rv2-b rv2-b--${c}">${rv2Esc(t)}</span>`;
+const rv2FlagBadges = f => (f.nmr ? rv2Badge('NMR', 'bad') : '') + (f.one ? rv2Badge('1 time only', 'warn') : '') + (f.cpp ? rv2Badge('CPP', 'mute') : '') + (f.hold ? rv2Badge('Hold', 'mute') : '');
+function rv2Render() {
+  if (RV2.mode === 'cmp') return;
+  if (RV2.mode === 'chk') return rv2RenderChecks();
+  RV2.rows = rv2MonthRows();
+  const rows = rv2Filtered();
+  const n = s => RV2.rows.filter(r => r.st === s || r.f[s]).length;
+  document.getElementById('rv2Chips').innerHTML = RV2_CHIPS.map(([k, l]) =>
+    `<button class="rv2-chip${RV2.chip === k ? ' on' : ''}" onclick="rv2SetChip('${k}')">${l} <b>${k === 'all' ? RV2.rows.length : n(k)}</b></button>`).join('');
+  document.getElementById('rv2Kpis').innerHTML = [['Patients', rows.length], ['Injected', rows.filter(r => r.st === 'inj').length],
+    ['Scheduled', rows.filter(r => r.st === 'sch').length], ['Not booked', rows.filter(r => r.st === 'nob' || r.st === 'missed').length]]
+    .map(([l, v]) => `<div class="rv2-kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+  const out = document.getElementById('rv2Out');
+  if (!rows.length) { out.innerHTML = `<div class="rv2-empty">No patients for ${rv2Esc(rv2MonthName(rv2Month()))} with these filters.</div>`; return; }
+  const arrow = k => RV2.sort.k === k ? (RV2.sort.dir > 0 ? ' ▲' : ' ▼') : '';
+  out.innerHTML = RV2.view === 'list'
+    ? `<table class="rv2-tbl"><thead><tr>
+        <th onclick="rv2Sort('date')" style="width:58px">Date${arrow('date')}</th><th onclick="rv2Sort('name')">Patient${arrow('name')}</th>
+        <th onclick="rv2Sort('st')" style="width:100px">Status${arrow('st')}</th></tr></thead><tbody>
+        ${rows.map(r => `<tr onclick="rv2Open('${rv2Esc(r.fn)}')"><td>${rv2Day(r.date)}</td>
+          <td><b>${rv2Esc(r.name)}</b><small>#${rv2Esc(r.fn)} · ${rv2Esc(r.dose || '— mg')}${r.left !== '' ? ' · ' + rv2Esc(r.left) + ' left' : ''}${r.site ? ' · ' + rv2Esc(r.site) : ''}</small></td>
+          <td>${rv2Badge(...RV2_ST[r.st])}<div class="rv2-fl">${rv2FlagBadges({ ...r.f, hold: r.f.hold && r.st !== 'hold' })}</div></td></tr>`).join('')}
+      </tbody></table>`
+    : `<div class="rv2-cards">${rows.map(r => `<div class="rv2-c" onclick="rv2Open('${rv2Esc(r.fn)}')">
+        <b>${rv2Esc(r.name)}</b><small>#${rv2Esc(r.fn)} · ${rv2Esc(r.dose || '—')} · ${rv2Esc(r.left)} left · ${rv2Day(r.date)}</small>
+        <div>${rv2Badge(...RV2_ST[r.st])} ${rv2FlagBadges({ ...r.f, hold: r.f.hold && r.st !== 'hold' })}</div></div>`).join('')}</div>`;
+}
+function rv2SetMode(m) {
+  RV2.mode = m;
+  document.querySelectorAll('#rv2Mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  document.getElementById('rv2PMonth').classList.toggle('hidden', m !== 'month');
+  document.getElementById('rv2PCmp').classList.toggle('hidden', m !== 'cmp');
+  document.getElementById('rv2PChk').classList.toggle('hidden', m !== 'chk');
+  document.getElementById('rv2Basis').style.display = m === 'chk' ? 'none' : '';
+  rv2Render();
+}
+function rv2SetView(v) { RV2.view = v; document.querySelectorAll('#rv2View button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); rv2Render(); }
+function rv2SetChip(c) { RV2.chip = c; rv2Render(); }
+function rv2Sort(k) { RV2.sort = { k, dir: RV2.sort.k === k ? -RV2.sort.dir : 1 }; rv2Render(); }
+function rv2Open(fn) { if (typeof window.goToPatient === 'function') window.goToPatient(fn); else { switchView('patients'); } }
+
+// ── exports (the rows on screen) ──
+const RV2_COLS = [['Date', r => r.date], ['Patient', r => r.name], ['File #', r => r.fn], ['Status', r => RV2_ST[r.st][0]],
+  ['Flags', r => ['nmr', 'one', 'cpp', 'hold'].filter(k => r.f[k]).map(k => ({ nmr: 'No more repeats', one: '1 time only', cpp: 'CPP', hold: 'On hold' })[k]).join(', ')],
+  ['Dose', r => r.dose], ['Doses left', r => r.left], ['Total doses', r => r.total], ['Due date', r => r.due], ['Appointment', r => String(r.appt).replace('T', ' ')],
+  ['Last injection', r => r.last], ['Site', r => r.site], ['Phone 1', r => r.p['Phone 1'] || ''], ['Phone 2', r => r.p['Phone 2'] || ''],
+  ['Address', r => r.p['Address'] || ''], ['Special instructions', r => r.p['Special Instructions'] || ''], ['Quick note', r => rv2Note(r.p).replace(/\s*\n\s*/g, ' | ')]];
+function rv2Title() { return `VaPiq — ${rv2MonthName(rv2Month())}${RV2.chip !== 'all' ? ' — ' + RV2_CHIPS.find(c => c[0] === RV2.chip)[1] : ''}`; }
+function rv2ExportXls() {
+  const rows = rv2Filtered(); if (!rows.length) { toast('Nothing to export', 'warning'); return; }
+  const e = s => rv2Esc(s);
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="${e(rv2Month())}"><Table>`;
+  xml += `<Row>${RV2_COLS.map(([h]) => `<Cell><Data ss:Type="String">${e(h)}</Data></Cell>`).join('')}</Row>`;
+  rows.forEach(r => { xml += `<Row>${RV2_COLS.map(([, g]) => `<Cell><Data ss:Type="String">${e(g(r))}</Data></Cell>`).join('')}</Row>`; });
+  xml += '</Table></Worksheet></Workbook>';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
+  a.download = `vapiq_${rv2Month()}${RV2.chip !== 'all' ? '_' + RV2.chip : ''}.xls`; a.click();
+  toast(`Excel saved — ${rows.length} patients`, 'success', '📗');
+}
+async function rv2Copy() {
+  const rows = rv2Filtered(); if (!rows.length) { toast('Nothing to copy', 'warning'); return; }
+  const cols = RV2_COLS.slice(0, 12);
+  const txt = [cols.map(c => c[0]).join('\t'), ...rows.map(r => cols.map(([, g]) => String(g(r)).replace(/\t/g, ' ')).join('\t'))].join('\n');
+  try { await navigator.clipboard.writeText(txt); toast(`Copied ${rows.length} rows — paste into Excel or Notes`, 'success', '📋'); }
+  catch { toast('Copy was blocked by the browser', 'warning'); }
+}
+function rv2Print() {
+  const rows = rv2Filtered(); if (!rows.length) return;
+  const cols = [0, 1, 2, 3, 4, 5, 6, 8, 12].map(i => RV2_COLS[i]);
+  const w = window.open('', '_blank'); if (!w) { toast('Allow pop-ups to print', 'warning'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${rv2Esc(rv2Title())}</title><style>body{font-family:-apple-system,sans-serif;padding:18px;font-size:11px}h2{font-size:15px;margin:0 0 10px}table{width:100%;border-collapse:collapse}th{background:#1B2638;color:#fff;padding:5px 6px;text-align:left}td{padding:5px 6px;border-bottom:1px solid #ddd}tr:nth-child(even) td{background:#F6F8FA}</style></head><body><h2>${rv2Esc(rv2Title())} · ${rows.length} patients</h2><table><thead><tr>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(([, g]) => `<td>${rv2Esc(g(r))}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.print()<\/script></body></html>`);
+  w.document.close();
+}
+
+// ══ COMPARE ══════════════════════════════════════════════════════════════════
+// Apple Notes lines are read the same way as the stand-alone comparator: "Name 12345, 30 mg x 3, …".
+const RV2_MON = { january: 0, february: 1, march: 2, april: 3, may: 4, june: 5, july: 6, august: 7, september: 8, october: 9, november: 10, december: 11 };
+function rv2DetectFlag(t) {
+  if (/no\s+more\s+repeats?/i.test(t) || /no\s+repeats?\s+left/i.test(t) || /\bNMR\b/.test(t) || /\bmg\s*x\s*0\b/i.test(t)) return 'nmr';
+  if (/\bx\s*1\s+time\s+only\b|\bx\s*1\s*only\b|\b1\s+time\s+only\b|\b1\s+only\b|\bone\s+only\b/i.test(t) || /\b(1|one)\b[^,]{0,20}\bonly\b/i.test(t)) return 'one';
+  return null;
+}
+function rv2ParseLine(raw) {
+  const toks = raw.split(',').map(t => t.trim()).filter(Boolean); if (!toks.length) return null;
+  const p = { name: '', fileNum: '', doseNum: '', repeats: null, flag: rv2DetectFlag(raw), dates: [], raw };
+  const fm = toks[0].match(/\s+(\d{3,6})\s*$/);
+  if (fm) { p.fileNum = fm[1]; p.name = toks[0].slice(0, toks[0].lastIndexOf(fm[0])).trim(); } else p.name = toks[0];
+  for (const tok of toks.slice(1)) {
+    const dm = tok.match(/^(\d+\.?\d*)\s*mg(?:\s*x\s*(\d+))?/i);
+    if (dm) { p.doseNum = dm[1]; if (dm[2] !== undefined) { p.repeats = +dm[2]; if (p.repeats === 0) p.flag = 'nmr'; } continue; }
+    const d = tok.match(/^(\d{1,2})\s+([a-z]+)\s+(\d{4})$/i);
+    if (d && d[2].toLowerCase() in RV2_MON) { p.dates.push(`${d[3]}-${String(RV2_MON[d[2].toLowerCase()] + 1).padStart(2, '0')}-${d[1].padStart(2, '0')}`); continue; }
+    if (!p.fileNum && /^\d{4,6}$/.test(tok)) p.fileNum = tok;
+  }
+  return (p.name || p.fileNum) ? p : null;
+}
+const rv2NormName = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+const rv2NormFile = s => String(s || '').replace(/\D/g, '').replace(/^0+/, '');
+// "LAST, FIRST" and "First Last" give the same key
+const rv2NameKey = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(Boolean).sort().join('');
+function rv2ParsedNotes() { return (document.getElementById('rv2Notes').value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(rv2ParseLine).filter(Boolean); }
+function rv2NotesInfo() {
+  const n = rv2ParsedNotes(), fl = n.filter(p => p.flag).length;
+  document.getElementById('rv2NotesInfo').textContent = n.length ? `${n.length} patients read · ${fl} flagged (NMR or 1 time only)${n.some(p => !p.fileNum) ? ' · ⚠ some lines have no file #' : ''}` : '';
+}
+function rv2LoadExcelJs() {
+  if (window.ExcelJS) return Promise.resolve();
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+}
+const rv2Cell = c => { const v = c.value; if (v == null) return ''; if (typeof v === 'object' && v.richText) return v.richText.map(r => r.text || '').join(''); if (v instanceof Date) return v.toISOString().slice(0, 10); if (typeof v === 'object' && 'result' in v) return String(v.result ?? ''); if (typeof v === 'object' && v.text) return String(v.text); return String(v).trim(); };
+async function rv2LoadExcel(file) {
+  if (!file) return;
+  const info = document.getElementById('rv2XlsInfo');
+  try {
+    info.textContent = 'Reading…';
+    await rv2LoadExcelJs();
+    const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+    const ws = wb.worksheets[0]; if (!ws) throw new Error('no worksheet');
+    const cols = {}; let maxCol = 0;
+    ws.getRow(1).eachCell((c, n) => { cols[rv2Cell(c).toLowerCase().trim()] = n; maxCol = Math.max(maxCol, n); });
+    const find = cands => { for (const c of cands) if (cols[c]) return cols[c]; for (const [k, v] of Object.entries(cols)) if (cands.some(c => k.includes(c))) return v; return null; };
+    const col = { file: find(['patient file #', 'file #', 'file number', 'patient file number', 'file no', 'dossier']), name: find(['patient name', 'name', 'patient', 'nom']),
+                  notes: find(['my notes', 'my note', 'mynotes']), dose: find(['dose', 'mg']) };
+    const rows = [], orig = {};
+    ws.eachRow((row, rn) => {
+      if (rn === 1) return;
+      const r = { rn, row, file: col.file ? rv2NormFile(rv2Cell(row.getCell(col.file))) : '', name: col.name ? rv2Cell(row.getCell(col.name)) : '',
+                  notes: col.notes ? rv2Cell(row.getCell(col.notes)) : '', dose: col.dose ? rv2Cell(row.getCell(col.dose)) : '' };
+      if (!r.file && !r.name) return;
+      orig[rn] = r.notes; rows.push(r);
+    });
+    RV2.xls = { wb, ws, col, rows, orig, maxCol, name: file.name.replace(/\.xlsx?$/i, '') + '_updated.xlsx' };
+    document.getElementById('rv2DropTxt').textContent = `✓ ${file.name}`;
+    info.innerHTML = `${rows.length} rows · File # ${col.file ? '✓' : '⚠ not found'} · Name ${col.name ? '✓' : '—'} · My Notes ${col.notes ? '✓' : '⚠ not found'}${col.dose ? ' · Dose ✓' : ''}`;
+  } catch (e) {
+    RV2.xls = null; info.textContent = `Couldn't read that file (${e.message || 'unknown error'}). It must be an .xlsx file.`;
+  }
+}
+const rv2Has = (txt, flag) => flag === 'nmr' ? /no\s+more\s+repeat|no\s+repeats?\s+left|\bnmr\b/i.test(txt) : /\b(?:1|one)\s*time\s*only\b|\b1\s+only\b/i.test(txt);
+const rv2FlagText = f => f === 'nmr' ? 'No more repeats' : '1 Time only';
+function rv2Compare() {
+  const notes = rv2ParsedNotes(), X = RV2.xls, useV = document.getElementById('rv2UseVapiq').checked;
+  const out = document.getElementById('rv2CmpOut');
+  if (!X) { out.innerHTML = '<div class="rv2-empty">Choose the contractor Excel file first.</div>'; return; }
+  if (!notes.length && !useV) { out.innerHTML = '<div class="rv2-empty">Paste your notes, or tick "Also compare with VaPiq".</div>'; return; }
+  const byFile = {}, byName = {};
+  X.rows.forEach(r => { if (r.file) byFile[r.file] = r; const k = rv2NameKey(r.name); if (k) byName[k] = r; });
+  const findX = (file, name) => (file && byFile[rv2NormFile(file)]) || byName[rv2NameKey(name)] || null;
+  const vByFile = {}; patients.forEach(p => { const f = rv2NormFile(p['File Number']); if (f) vByFile[f] = p; });
+  const diff = [], notIn = [], write = new Map(), seenX = new Set(), seenV = new Set();
+  let same = 0;
+  const addWrite = (r, flag) => { if (!rv2Has(X.orig[r.rn] || '', flag)) write.set(r.rn, { r, text: rv2FlagText(flag) }); };
+  for (const n of notes) {
+    const x = findX(n.fileNum, n.name), v = n.fileNum ? vByFile[rv2NormFile(n.fileNum)] : null, why = [];
+    if (v) seenV.add(v);
+    if (!x) { notIn.push([`${n.name} #${n.fileNum || '?'}`, `In your notes${n.flag ? ' · ' + rv2FlagText(n.flag) : ''}`]); continue; }
+    seenX.add(x.rn);
+    if (n.flag && !rv2Has(x.notes, n.flag)) { why.push(`Excel My Notes is missing "${rv2FlagText(n.flag)}"`); addWrite(x, n.flag); }
+    if (X.col.dose && n.doseNum && parseFloat(x.dose) && parseFloat(x.dose) !== parseFloat(n.doseNum)) why.push(`Dose: notes ${n.doseNum} mg · Excel ${x.dose}`);
+    if (useV) {
+      if (!v) why.push('Not in VaPiq');
+      else {
+        if (n.doseNum && parseFloat(v['Dose Prescribed']) && parseFloat(v['Dose Prescribed']) !== parseFloat(n.doseNum)) why.push(`Dose: notes ${n.doseNum} mg · VaPiq ${v['Dose Prescribed']} mg`);
+        if (n.repeats != null && v['Doses Remaining'] !== '' && v['Doses Remaining'] != null && +v['Doses Remaining'] !== n.repeats) why.push(`Doses left: notes ${n.repeats} · VaPiq ${v['Doses Remaining']}`);
+        if (v['Archived']) why.push('On hold in VaPiq');
+      }
+    }
+    if (why.length) diff.push([`${x.name || n.name} #${x.file || n.fileNum}`, why.join(' · '), `Row ${x.rn}`]); else same++;
+  }
+  if (useV) {
+    // VaPiq patients in the month above, not already covered by the notes
+    rv2MonthRows().forEach(r => {
+      if (seenV.has(r.p)) return; seenV.add(r.p);
+      const x = findX(r.fn, r.name);
+      if (!x) { if (!r.f.hold) notIn.push([`${r.name} #${r.fn}`, `VaPiq · ${RV2_ST[r.st][0].toLowerCase()} ${rv2Day(r.date)}${r.f.nmr ? ' · NMR' : ''}`]); return; }
+      seenX.add(x.rn);
+      const why = [];
+      const fl = r.f.nmr ? 'nmr' : r.f.one ? 'one' : null;
+      if (fl && !rv2Has(x.notes, fl)) { why.push(`VaPiq says ${rv2FlagText(fl)} · Excel My Notes doesn't`); addWrite(x, fl); }
+      if (X.col.dose && parseFloat(x.dose) && parseFloat(r.p['Dose Prescribed']) && parseFloat(x.dose) !== parseFloat(r.p['Dose Prescribed'])) why.push(`Dose: VaPiq ${r.dose} · Excel ${x.dose}`);
+      if (r.f.hold) why.push('On hold in VaPiq');
+      if (why.length) diff.push([`${x.name || r.name} #${x.file || r.fn}`, why.join(' · '), `Row ${x.rn}`]); else same++;
+    });
+  }
+  // The rest of the Excel: checked against VaPiq when it's there, otherwise "only in Excel"
+  const vByName = {}; patients.forEach(p => { const k = rv2NameKey(p['Patient Name']); if (k) vByName[k] = p; });
+  const only = [];
+  X.rows.forEach(x => {
+    if (seenX.has(x.rn)) return;
+    const v = useV ? ((x.file && vByFile[x.file]) || vByName[rv2NameKey(x.name)]) : null;
+    if (!v) { only.push([`${x.name} #${x.file || '?'}`, useV ? 'Not in your notes or VaPiq' : 'Not in your notes', `Row ${x.rn}`]); return; }
+    const f = rv2Flags(v), fl = f.nmr ? 'nmr' : f.one ? 'one' : null, why = [];
+    if (fl && !rv2Has(x.notes, fl)) { why.push(`VaPiq says ${rv2FlagText(fl)} · Excel My Notes doesn't`); addWrite(x, fl); }
+    if (X.col.dose && parseFloat(x.dose) && parseFloat(v['Dose Prescribed']) && parseFloat(x.dose) !== parseFloat(v['Dose Prescribed'])) why.push(`Dose: VaPiq ${v['Dose Prescribed']} mg · Excel ${x.dose}`);
+    if (f.hold) why.push('On hold in VaPiq');
+    if (why.length) diff.push([`${x.name || v['Patient Name']} #${x.file || rv2Fn(v)}`, why.join(' · '), `Row ${x.rn}`]); else same++;
+  });
+  RV2.cmp = { diff, notIn, only, write, same };
+  const grp = (t, c, rows) => rows.length ? `<div class="rv2-grp"><div class="rv2-gh rv2-gh--${c}">${t} <b>${rows.length}</b></div>${rows.map(r =>
+    `<div class="rv2-li"><span>${rv2Esc(r[0])}</span><small>${rv2Esc(r[1])}${r[2] ? ' · ' + rv2Esc(r[2]) : ''}</small></div>`).join('')}</div>` : '';
+  out.innerHTML = `<div class="rv2-kpis"><div class="rv2-kpi"><b>${same}</b><span>Match</span></div><div class="rv2-kpi"><b class="warn">${diff.length}</b><span>Different</span></div>
+      <div class="rv2-kpi"><b class="bad">${notIn.length}</b><span>Not in Excel</span></div><div class="rv2-kpi"><b>${only.length}</b><span>Only in Excel</span></div></div>
+    ${grp('⚠ Different', 'warn', diff)}${grp('✕ Not in Excel', 'bad', notIn)}${grp('＋ Only in Excel', 'info', only)}
+    <div class="rv2-actions" style="margin-top:12px">
+      ${X.col.notes ? `<button onclick="rv2DownloadXls()">⬇ Updated Excel (${write.size} My Notes · yellow rows)</button>` : '<span class="rv2-sub">No "My Notes" column — the updated Excel can\'t be made.</span>'}
+      <button onclick="rv2CopyDiff()">📋 Copy differences</button>
+    </div>`;
+}
+async function rv2DownloadXls() {
+  const X = RV2.xls, C = RV2.cmp; if (!X || !C) return;
+  if (!C.write.size) { toast('Nothing to write — the Excel already has every flag', 'info'); return; }
+  // write onto the My Notes text as it was when the file was loaded, so pressing it twice never doubles a note
+  X.rows.forEach(r => { r.row.getCell(X.col.notes).value = X.orig[r.rn] || null; });
+  C.write.forEach(({ r, text }) => {
+    const before = X.orig[r.rn] || '';
+    r.row.getCell(X.col.notes).value = before ? `${before} | ${text}` : text;
+    for (let c = 1; c <= X.maxCol; c++) r.row.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
+  });
+  const buf = await X.wb.xlsx.writeBuffer();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  a.download = X.name; a.click();
+  toast(`Saved ${X.name} — ${C.write.size} rows updated`, 'success', '⬇');
+}
+async function rv2CopyDiff() {
+  const C = RV2.cmp; if (!C) return;
+  const sec = (t, rows) => rows.length ? `${t} (${rows.length})\n` + rows.map(r => `- ${r[0]}: ${r[1]}`).join('\n') + '\n\n' : '';
+  const txt = sec('Different', C.diff) + sec('Not in Excel', C.notIn) + sec('Only in Excel', C.only);
+  try { await navigator.clipboard.writeText(txt.trim() || 'Everything matches.'); toast('Differences copied', 'success', '📋'); } catch { toast('Copy was blocked by the browser', 'warning'); }
+}
+
+// ══ CHECKS ═══════════════════════════════════════════════════════════════════
+function rv2Checks() {
+  const today = rv2Today(), m = rv2Month(), ago30 = (() => { const d = new Date(); d.setDate(d.getDate() - 30); return d.toISOString().slice(0, 10); })();
+  const active = patients.filter(p => !p['Archived']);
+  // 1. Unbilled visits — injections given in the month (up to today) that aren't on that month's invoice
+  const unbilled = []; let invoiceStarted = true;
+  try {
+    const inv = loadInvoiceData(invoiceStorageKey(+m.slice(0, 4), +m.slice(5, 7)));
+    invoiceStarted = (inv.days || []).length > 0;
+    const ignored = new Set(inv.ignored_dates || []);
+    const billed = {}; (inv.days || []).forEach(d => { billed[d.date] = new Set((d.patients || []).map(x => String(x.file))); });
+    patients.forEach(p => rv2Recs(p).forEach(r => {
+      if (String(r.date).slice(0, 7) !== m || r.date > today || ignored.has(r.date)) return;
+      if (!(billed[r.date] && billed[r.date].has(rv2Fn(p)))) unbilled.push({ p, d: r.date, why: `Injected ${rv2Day(r.date)} · not on the invoice` });
+    }));
+  } catch (e) { invoiceStarted = null; }
+  unbilled.sort((a, b) => a.d.localeCompare(b.d));
+  // 2. Prescription renewals — 0 or 1 dose left (not "1 time only")
+  const rx = active.filter(p => { const l = parseInt(p['Doses Remaining']); return (l === 0 || l === 1) && !rv2Flags(p).one; })
+    .map(p => { const l = parseInt(p['Doses Remaining']); const appt = String(p['Appointment Date & Time'] || '').slice(0, 10);
+      return { p, d: p['Due Date'] || '', l, why: l === 0 ? `No doses left · next due ${rv2Day(p['Due Date'])}` : `Last dose${appt ? ' booked ' + rv2Day(appt) : ' due ' + rv2Day(p['Due Date'])}` }; })
+    .sort((a, b) => a.l - b.l || String(a.d).localeCompare(String(b.d)));
+  // 4. Lost to follow-up — due over 30 days ago, nothing booked, no injection since
+  const lost = active.filter(p => {
+    const due = p['Due Date'] || ''; if (!/^\d{4}-\d{2}-\d{2}$/.test(due) || due >= ago30) return false;
+    const appt = String(p['Appointment Date & Time'] || '').slice(0, 10);
+    if (p['Appointment Confirmed'] && appt >= today) return false;
+    return !rv2Recs(p).some(r => r.date >= due);
+  }).map(p => { const days = Math.round((new Date(today) - new Date(p['Due Date'])) / 86400000); return { p, d: p['Due Date'], n: days, why: `Due ${rv2Day(p['Due Date'])} · ${days} days ago · not booked` }; })
+    .sort((a, b) => b.n - a.n);
+  // 5. Missing info
+  const miss = active.map(p => {
+    const w = [];
+    if (!String(p['Phone 1'] || '').trim() && !String(p['Phone 2'] || '').trim()) w.push('phone');
+    const addr = String(p['Address'] || '').trim();
+    if (!addr) w.push('address'); else if (!/[A-Z]\d[A-Z]\s?\d[A-Z]\d/i.test(addr)) w.push('postal code');
+    if (!parseFloat(p['Dose Prescribed'])) w.push('dose');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p['Due Date'] || '')) w.push('due date');
+    return w.length ? { p, why: 'Missing ' + w.join(', ') } : null;
+  }).filter(Boolean);
+  return { unbilled, invoiceStarted, rx, lost, miss };
+}
+function rv2RenderChecks() {
+  const C = rv2Checks(), m = rv2MonthName(rv2Month());
+  const list = rows => rows.map(r => `<div class="rv2-li" onclick="rv2Open('${rv2Esc(rv2Fn(r.p))}')"><span>${rv2Esc(r.p['Patient Name'] || '')} <small>#${rv2Esc(rv2Fn(r.p))}</small></span><small>${rv2Esc(r.why)}</small></div>`).join('');
+  const card = (id, icon, title, sub, rows, extra = '') => `<details class="rv2-chk"${rows.length && id === 'unb' ? ' open' : ''}><summary><span>${icon} ${title}<small>${sub}</small></span><b class="${rows.length ? 'warn' : 'ok'}">${rows.length || '✓'}</b></summary>${extra}${rows.length ? list(rows) : '<div class="rv2-sub" style="padding:8px 2px">Nothing to do.</div>'}</details>`;
+  const unbNote = C.invoiceStarted === false && C.unbilled.length ? `<div class="rv2-sub" style="padding:6px 2px">No invoice started for ${rv2Esc(m)} yet, so every visit shows here.</div>` : C.invoiceStarted === null ? '<div class="rv2-sub">Invoice data not available.</div>' : '';
+  document.getElementById('rv2ChkOut').innerHTML =
+    card('unb', '🧾', 'Unbilled visits', `${m} · injections not on the invoice`, C.unbilled, unbNote) +
+    card('rx', '💊', 'Prescription renewals', '0 or 1 dose left · ask for a new prescription', C.rx) +
+    card('lost', '🔍', 'Lost to follow-up', 'Due over 30 days ago · nothing booked', C.lost) +
+    card('miss', '📇', 'Missing info', 'No phone, address, postal code, dose or due date', C.miss);
+  const n = C.unbilled.length + C.rx.length + C.lost.length + C.miss.length;
+  const b = document.getElementById('rv2ChkN'); if (b) b.textContent = n ? n : '';
+}
+function rv2Init() {
+  const mi = document.getElementById('rv2Month'); if (mi && !mi.value) mi.value = rv2Today().slice(0, 7);
+  rv2Render();
+  if (RV2.mode !== 'chk') { try { const C = rv2Checks(); const n = C.unbilled.length + C.rx.length + C.lost.length + C.miss.length; document.getElementById('rv2ChkN').textContent = n || ''; } catch {} }
+}
+Object.assign(window, { rv2Init, rv2Render, rv2SetMode, rv2SetView, rv2SetChip, rv2Sort, rv2Open, rv2ExportXls, rv2Copy, rv2Print,
+  rv2NotesInfo, rv2LoadExcel, rv2Compare, rv2DownloadXls, rv2CopyDiff });
+</script>
+
 </body>
 </html>
