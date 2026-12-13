@@ -2130,13 +2130,14 @@ function groupByAddress(list){
 // Change PLAN_WORK_DAYS to plan other days (0=Sun … 6=Sat), e.g. add 0 for Sundays.
 const PLAN_DAYS=21;
 const PLAN_WORK_DAYS=new Set([4,5,6]);
+const PLAN_HOLIDAYS=new Set(['12-25','12-26','01-01','01-02']);   // MM-DD, every year: never planned
 function buildSlots(fromDate){
   return Array.from({length:PLAN_DAYS},(_,i)=>{
     const d=addDays(fromYMD(fromDate),i);
     const dow=d.getDay();
     return{
       date:toYMD(d),dow,
-      isWork:PLAN_WORK_DAYS.has(dow),  // Thu, Fri, Sat
+      isWork:PLAN_WORK_DAYS.has(dow)&&!PLAN_HOLIDAYS.has(toYMD(d).slice(5)),  // Thu, Fri, Sat — not holidays
       dayLabel:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow],
       patients:[],
       cap:dow===5?12:15,             // Friday hard cap 12
