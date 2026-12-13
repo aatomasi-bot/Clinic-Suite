@@ -503,7 +503,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
     </div>
     <button class="navBtn today" onclick="navToday();toggleMore(false)">Today</button>
     <button class="navBtn go" onclick="reload()">⟳ Reload</button>
-    <button class="opt-btn" onclick="optimizeRoutes();toggleMore(false)" id="optBtn" title="Move patients up to 3 days off their due date to group them by area (2 weeks). Nothing is saved until you confirm.">🧠 Plan ±3 days</button>
+    <button class="opt-btn" onclick="optimizeRoutes();toggleMore(false)" id="optBtn" title="Move patients up to 3 days off their due date onto Thu, Fri and Sat, grouped by area (3 weeks). Anyone who doesn't fit stays on their due date. Nothing is saved until you confirm.">🧠 Plan ±3 days</button>
     <button class="opt-btn clear" id="clearOptBtn" onclick="clearOptimizer()" style="display:none" title="Put everyone back on their due date">↩ Due dates</button>
     <span class="hsep"></span>
     <label class="time-wrap" title="Day start time">⏰<input class="time-in" id="st" type="time" value="08:00" onchange="renderGrid()"></label>
@@ -2126,13 +2126,17 @@ function groupByAddress(list){
   return out;
 }
 
+// Plan ±3 days: 3 weeks at a time, visits on Thu, Fri and Sat (Dec 13, 2026).
+// Change PLAN_WORK_DAYS to plan other days (0=Sun … 6=Sat), e.g. add 0 for Sundays.
+const PLAN_DAYS=21;
+const PLAN_WORK_DAYS=new Set([4,5,6]);
 function buildSlots(fromDate){
-  return Array.from({length:14},(_,i)=>{
+  return Array.from({length:PLAN_DAYS},(_,i)=>{
     const d=addDays(fromYMD(fromDate),i);
     const dow=d.getDay();
     return{
       date:toYMD(d),dow,
-      isWork:dow!==0&&dow!==1,       // Skip Sun+Mon
+      isWork:PLAN_WORK_DAYS.has(dow),  // Thu, Fri, Sat
       dayLabel:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow],
       patients:[],
       cap:dow===5?12:15,             // Friday hard cap 12
@@ -2179,7 +2183,7 @@ function runPlanner(pats,fromDate){
   const slots=buildSlots(fromDate);
   const confIds=new Set(pats.filter(p=>p.appointment_confirmed).map(p=>p.id));
   const rangeStart=addDays(fromYMD(fromDate),-WIN);
-  const rangeEnd  =addDays(fromYMD(fromDate),13+WIN);
+  const rangeEnd  =addDays(fromYMD(fromDate),PLAN_DAYS-1+WIN);
 
   // ── Classify & filter eligible patients ──────────────────
   const eligible=pats
