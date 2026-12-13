@@ -180,6 +180,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .badge-conf{background:var(--teal)}
 .badge-lock{background:var(--amber)}
 .badge-sugg{background:var(--t3)}
+.badge-shift{background:var(--amber,#E9A23A);color:#1A2335}
 .sc-x{position:absolute;top:5px;right:5px;background:none;border:none;
   color:var(--t3);cursor:pointer;font-size:12px;width:18px;height:18px;
   border-radius:3px;display:flex;align-items:center;justify-content:center}
@@ -502,8 +503,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
     </div>
     <button class="navBtn today" onclick="navToday();toggleMore(false)">Today</button>
     <button class="navBtn go" onclick="reload()">⟳ Reload</button>
-    <button class="opt-btn" onclick="optimizeRoutes();toggleMore(false)" id="optBtn">🧠 Optimize 2 Wks</button>
-    <button class="opt-btn clear" id="clearOptBtn" onclick="clearOptimizer()" style="display:none">✕ Clear Plan</button>
+    <button class="opt-btn" onclick="optimizeRoutes();toggleMore(false)" id="optBtn" title="Move patients up to 3 days off their due date to group them by area (2 weeks). Nothing is saved until you confirm.">🧠 Plan ±3 days</button>
+    <button class="opt-btn clear" id="clearOptBtn" onclick="clearOptimizer()" style="display:none" title="Put everyone back on their due date">↩ Due dates</button>
     <span class="hsep"></span>
     <label class="time-wrap" title="Day start time">⏰<input class="time-in" id="st" type="time" value="08:00" onchange="renderGrid()"></label>
     <button class="conf-all-btn" id="cab" onclick="confirmAll()" disabled>✓ Confirm All</button>
@@ -842,19 +843,22 @@ async function reload(){
         ordered.forEach(id=>{
           const p=allPats.find(pp=>String(pp.id)===String(id));
           if(!p||confirmedIds.has(p.id))return;
-          days[i].active.push({...p,_sugg:false});
+          days[i].active.push({...p,_sugg:true});   // placed by the ±3-day plan (badge shows the shift)
           suggestedIds.add(p.id);optPlaced.add(p.id);
         });
       });
     }
+    // Without a plan every patient stays on their own due date (Dec 13, 2026).
+    // Patients due up to 3 days before/after this week wait in the pool;
+    // "Plan ±3 days" is what moves patients off their due date.
     allPats.filter(p=>{
       if(confirmedIds.has(p.id)||!p.due_date)return false;
       if(useOpt&&optPlaced.has(p.id))return false;
       return fromYMD(p.due_date)>=eligFrom&&fromYMD(p.due_date)<=eligTo;
     }).forEach(p=>{
-      const best=bestDayIdx(p.due_date,winDates);
-      if(best>=0){days[best].active.push({...p,_sugg:!useOpt});suggestedIds.add(p.id);}
-      else pool.push({...p,_sugg:false});
+      const idx=winDates.indexOf(p.due_date);
+      if(idx>=0){days[idx].active.push({...p,_sugg:true});suggestedIds.add(p.id);}
+      // not due this week: Step 3 puts it in the pool (once)
     });
     const _cb=document.getElementById('clearOptBtn');
     if(_cb)_cb.style.display=useOpt?'':'none'
@@ -887,6 +891,15 @@ async function reload(){
 // ════════════════════════════════════════════════════════════
 function windowDates(){
   return Array.from({length:7},(_,i)=>toYMD(addDays(fromYMD(windowStart),i)));
+}
+// Suggested card badge: "due" when on its due date, otherwise how far it was moved (+2d / −1d)
+function shiftBadge(p,ds){
+  const due=p.due_date||'';
+  if(!due)return'<span class="sc-badge badge-sugg">auto</span>';
+  const n=dayDiff(ds,due);
+  if(n===0)return'<span class="sc-badge badge-sugg" title="On the due date">due</span>';
+  const dd=fromYMD(due),lbl=DAYS[(dd.getDay()+6)%7]+' '+dd.getDate()+' '+MONTHS[dd.getMonth()];
+  return`<span class="sc-badge badge-shift" title="Due ${lbl} — moved ${Math.abs(n)} day${Math.abs(n)>1?'s':''} ${n>0?'later':'earlier'}">${n>0?'+':'−'}${Math.abs(n)}d</span>`;
 }
 function bestDayIdx(dueStr,winDates){
   let best=-1,bestD=Infinity;
@@ -973,7 +986,7 @@ function eyeLink(p){
 // ── Day stacks you built but haven't confirmed: kept for this tab (sessionStorage) ──
 // They survive a reload of the data or of the page (e.g. after looking at the maps in
 // another tab) and are cleared when you confirm the day or close the planner.
-const STACK_KEY='vapiq_sched_stacks';
+const STACK_KEY='vapiq_sched_stacks_v2';   // v2: due-date placement (Dec 13, 2026)
 function _loadStacks(){try{return JSON.parse(sessionStorage.getItem(STACK_KEY)||'{}');}catch(e){return{};}}
 let _stacksReady=false;   // nothing is saved until the data has loaded once (never an empty grid over your stacks)
 function _saveStacks(){
@@ -1161,7 +1174,7 @@ function renderGrid(){
           <span class="sc-name">${esc(nm)}${eyeLink(p)}</span>
           <div class="sc-row">
             <span class="sc-addr">${esc(addr)}</span>
-            ${isSugg?'<span class="sc-badge badge-sugg">auto</span>':''}
+            ${isSugg?shiftBadge(p,ds):''}
             <button class="sc-x" data-rm="${i}|active|${ai}">✕</button>
           </div>
           <div class="sc-bottom">
@@ -2288,9 +2301,10 @@ function loadPlan(){
 }
 function clearOptimizer(){
   sessionStorage.removeItem('vapiq_opt_plan');
+  try{sessionStorage.removeItem(STACK_KEY);}catch(e){}   // the unconfirmed days are rebuilt on the due dates
   const cb=document.getElementById('clearOptBtn');
   if(cb)cb.style.display='none';
-  toast('Optimizer plan cleared');reload();
+  toast('Back to due dates');reload();
 }
 
 // ── Optimizer UI handler ──────────────────────────────────────
@@ -2325,7 +2339,7 @@ async function optimizeRoutes(){
     if(fill)fill.style.width='100%';
     const placed=plan.reduce((s,d)=>s+d.patients.length,0);
     const busyDays=plan.filter(d=>d.patients.length).length;
-    if(stxt)stxt.textContent=`✅ ${placed} patients · ${busyDays} days planned — click Apply`;
+    if(stxt)stxt.textContent=`✅ ${placed} patients · ${busyDays} days planned (±3 days) — click Apply`;
     if(cls)cls.style.display='';
   }catch(e){
     toast('Optimizer error: '+e.message,4000);
@@ -2336,6 +2350,7 @@ async function optimizeRoutes(){
 async function closeOptModal(){
   const modal=document.getElementById('optModal');
   if(modal)modal.style.display='none';
+  try{sessionStorage.removeItem(STACK_KEY);}catch(e){}   // Apply: the plan replaces the unconfirmed days (confirmed stay)
   try{ await reload(); }
   catch(e){ toast('Error loading schedule: '+e.message,4000); }
 }
