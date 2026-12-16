@@ -20,7 +20,7 @@ import { documentTypes, summarizeDocuments, isCopyDocument } from './lib/doctype
 import { findExisting, sameNameOtherFile, patientStatus, normFile } from './lib/match.js';
 import { buildRecord, toIsoDate } from './lib/record.js';
 import { parsePdf, parseScan, repeatsFor } from './lib/pdf.js';
-import { needsSignature, emailDueDate, cardNotes, signedBy, openingText, patientUpdate } from './lib/emailinfo.js';
+import { needsSignature, emailDueDate, cardNotes, signedBy, openingText, patientUpdate, closeRequest, questionTopic } from './lib/emailinfo.js';
 import { excerptOf, redact } from './lib/ai.js';
 import { fileNumbersIn, messageText, learnedType, PDF_TYPES } from './lib/cases.js';
 import { testFolderSource, imapSource } from './lib/sources.js';
@@ -88,6 +88,15 @@ export async function runIntake({ source, store, rules, replies = {}, isTest, lo
       catch (e) { logOff = true; if (!/does not exist|schema cache/i.test(e.message)) log('  case log:', e.message); }
     }
     let { kind } = email.skipped ? { kind: null } : classifyEmail(email, rules);
+    // "Please close the file…" in her message (subject just "Patient AB 28894") is a close request,
+    // not a question (Dec 15, 2026). In a reply thread only when the file is still in VaPiq.
+    if ((!kind || kind === 'new_patient_notice') && !email.skipped && !email.related && senderAllowed(email.from, rules)
+        && !(email.pdfs && email.pdfs.length) && closeRequest(email.bodyText)) {
+      const isReply = /^\s*(re|tr|fw|fwd)\s*:/i.test(email.subject || '');
+      const [patients] = await load();
+      const n = subjectFileNumber(email.subject) || fileNumbersIn(openingText(email.bodyText))[0] || '';
+      if (!isReply || (n && findExisting(n, patients))) kind = 'close_file';
+    }
     // Emails found while looking for a patient's missing documents only bring documents —
     // an old "close file" or question found that way is history, not a new request
     if (email.related && !['assignment', 'enrollment_doc', 'new_patient_notice'].includes(kind)) return;
@@ -134,7 +143,8 @@ export async function runIntake({ source, store, rules, replies = {}, isTest, lo
       const fileNo = fileList[0] || '';
       const factOf = n => { const p = findExisting(n, patients);
         return { file: n, found: !!p, onHold: !!(p && p.archived), appointment: (p && p.appointment_date_time) || null, confirmed: !!(p && p.appointment_confirmed) }; };
-      const facts = fileList.length > 1 ? { files: fileList.map(factOf) } : factOf(fileNo);
+      const topic = questionTopic(email.bodyText);   // only an appointment/contact question is answered with VaPiq's facts
+      const facts = { ...(fileList.length > 1 ? { files: fileList.map(factOf) } : factOf(fileNo)), topic };
       const existing = fileNo ? findExisting(fileNo, patients) : null;
       const names = fileList.map(n => (findExisting(n, patients) || {}).patient_name);
       let id;
@@ -188,15 +198,17 @@ export async function runIntake({ source, store, rules, replies = {}, isTest, lo
     if (kind === 'close_file') {
       const key = sha(`${email.messageId}|close_file`);
       if ((await store.knownTaskKeys([key])).size) { counts.already++; return; }
-      const existing = findExisting(subjectFile, patients);
+      // the file number: subject first, then her message ("close the file for Mr. X 28894")
+      const closeNo = subjectFile || fileNumbersIn(openingText(email.bodyText))[0] || '';
+      const existing = findExisting(closeNo, patients);
       const warnings = [];
-      if (!subjectFile) warnings.push('No file number in the subject — find the patient yourself.');
-      else if (!existing) warnings.push(`File #${subjectFile} is not in VaPiq.`);
+      if (!closeNo) warnings.push('No file number found — find the patient yourself.');
+      else if (!existing) warnings.push(`File #${closeNo} is not in VaPiq.`);
       else if (existing.archived) warnings.push('This file is on hold in VaPiq — closing it deletes the record.');
       const id = await store.insertTask({ ...replyBase, kind: 'close_file', status: 'todo', source_key: key,
-        file_number: subjectFile || null, existing_patient: existingSummary(existing), warnings, reply_body: draft('close_file', subjectFile),
+        file_number: closeNo || null, existing_patient: existingSummary(existing), warnings, reply_body: draft('close_file', closeNo),
         details: { excerpt, signature: replies.signature || '' } });
-      await store.audit('ASSISTANT_CLOSE_REQUEST', subjectFile, { task_id: id, test: !!isTest });
+      await store.audit('ASSISTANT_CLOSE_REQUEST', closeNo, { task_id: id, test: !!isTest });
       counts.closes++;
       log(`  close   card ${id}${warnings.length ? ` (${warnings.length} warning${warnings.length > 1 ? 's' : ''})` : ''}`);
       await source.markHandled(email);

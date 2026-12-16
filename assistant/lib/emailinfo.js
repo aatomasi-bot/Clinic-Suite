@@ -85,6 +85,22 @@ export function openingText(body) {
   return out.join('\n').slice(0, 800);
 }
 
+// "Please close the file for Mr. X 28894" — a close request written in her message, the
+// subject being just "Patient AB 28894" (Dec 15, 2026). Only her own words count.
+const CLOSE_RE = /\b(?:close|closing|closed)\s+(?:the\s+|his\s+|her\s+|this\s+|their\s+)?(?:patient(?:'s)?\s+)?(?:file|dossier|case)\b|\bfile\s+(?:can|should|must|needs?\s+to)\s+be\s+closed\b|\bfermer\s+(?:le\s+|ce\s+|son\s+)?dossier\b|\bfermeture\s+(?:du\s+|de\s+(?:ce\s+)?)?dossier\b|\bdossier\s+(?:est\s+)?(?:à|a)\s+fermer\b|\bdossier\s+(?:peut|doit)\s+[êe]tre\s+ferm[ée]/i;
+// "Please do not close file", "ne pas fermer le dossier" → not a request
+const NEG_RE = /\b(?:do\s+not|don['’]?t|not|never|no\s+need\s+to|ne\s+pas|pas|ne|n['’]|sans)\s+(?:\w+\s+){0,2}$/i;
+export function closeRequest(body = '') {
+  const text = openingText(body), re = new RegExp(CLOSE_RE.source, 'gi');
+  for (const m of text.matchAll(re)) if (!NEG_RE.test(text.slice(Math.max(0, m.index - 40), m.index))) return true;
+  return false;
+}
+
+// What a coordinator's question is about. Only a question about the appointment / contact /
+// follow-up is answered with what VaPiq knows; anything else gets "I will look into it".
+const APPT_RE = /\b(contact(?:ed)?|reach(?:ed)?|call(?:ed)?|schedul\w*|book(?:ed)?|appointment|appt|visit|injection\s+date|next\s+injection|when|status|update|follow[\s-]?up|news|rendez|rdv|planifi\w*|joint|rejoint|contact[ée]e?|appel[ée]e?|quand|suivi|nouvelles|statut|date\s+(?:de\s+)?(?:la\s+)?(?:prochaine\s+)?injection)\b/i;
+export function questionTopic(body = '') { return APPT_RE.test(openingText(body)) ? 'appointment' : 'other'; }
+
 // Patient updates from a coordinator (Oct 25, 2026), read from the subject and
 // her own message (often the subject is just "Name - AB 35251"):
 //   transfer  — "temporarily transferred to your portal" → new patient, Temporary

@@ -570,10 +570,12 @@ const replyText = t => (S.drafts[t.id] ?? t.reply_body) || '';
 function keepDrafts() {
   document.querySelectorAll('.card[data-t] textarea[data-k="reply_body"]').forEach(ta => {
     const id = ta.closest('.card').dataset.t, t = S.tasks.find(x => x.id === id);
-    if (t && ta.value !== (t.reply_body || '')) S.drafts[id] = ta.value;
+    // only text you typed (Dec 15, 2026): a reply replaced by EN/FR, "Use this"… is not kept as your edit
+    if (t && ta.dataset.edited === '1' && ta.value !== (t.reply_body || '')) S.drafts[id] = ta.value;
   });
 }
-const dropDraft = id => { delete S.drafts[id]; clearTimeout(saveDraft.t[id]); };
+const dropDraft = id => { delete S.drafts[id]; clearTimeout(saveDraft.t[id]);
+  const ta = document.querySelector(`.card[data-t="${id}"] textarea[data-k="reply_body"]`); if (ta) delete ta.dataset.edited; };
 // Saved to the database 1.5 s after you stop typing (so Claude and your other devices see it)
 function saveDraft(id) {
   clearTimeout(saveDraft.t[id]);
@@ -895,8 +897,8 @@ function aiPanel(t) {
     <div class="h">✨ Claude<span>${waiting ? '' : sug ? esc(label) : 'Ask for a rewrite'}</span></div>
     ${sug && stale ? `<div class="stale">Made from the text before your edits.</div>` : ''}
     ${sug && !waiting ? `<pre>${esc(sug.text)}</pre>${stale ? `<div class="row2"><button class="use" type="button" data-act="ai-redo">✨ Redo with my edits</button><button class="chipb" type="button" data-act="ai-use">Use anyway</button></div>` : `<button class="use" type="button" data-act="ai-use">Use this</button>`}` : ''}
-    ${waiting ? '<div class="wait"><i></i>Working on it — usually ready in 10–20 seconds…</div>' : ''}
-    ${d.ai_error && !waiting ? `<div class="err">⚠️ ${esc(d.ai_error)}</div>` : ''}
+    ${waiting ? `<div class="wait"><i></i>${req.apply ? (t.lang === 'fr' ? 'Translating into French' : 'Translating into English') + ' — it goes straight into the reply…' : 'Working on it — usually ready in 10–20 seconds…'}</div>` : ''}
+    ${d.ai_error && !waiting ? `<div class="err">⚠️ ${esc(d.ai_error)}</div>${req && req.apply ? `<div class="row2"><button class="use" type="button" data-act="lang-std">Use the standard ${t.lang === 'fr' ? 'French' : 'English'} reply</button></div>` : ''}` : ''}
     <div class="row2">${AI_ASKS.map(([a, l]) => `<button class="chipb" type="button" data-act="ai-ask" data-a="${a}"${waiting ? ' disabled' : ''}>${l}</button>`).join('')}</div>
     <div class="own"><input type="text" data-k="ai_own" placeholder="Your own instruction, e.g. tell her I'll call Monday" enterkeyhint="send"><button class="chipb" type="button" data-act="ai-own"${waiting ? ' disabled' : ''}>✨ Ask</button></div>
   </div>`;
@@ -1115,14 +1117,15 @@ async function toggleDoc(t, i, k) {
 }
 
 // A ✨ request on the text as it is now (your edits are saved with it)
-async function askAi(t, base, action, instruction) {
-  const details = { ...(t.details || {}), ai_request: { action, instruction, base, at: new Date().toISOString() }, ai_error: null };
+async function askAi(t, base, action, instruction, opts = {}) {
+  const details = { ...(t.details || {}), ai_request: { action, instruction, base, at: new Date().toISOString(), ...(opts.apply ? { apply: true } : {}) }, ai_error: null };
   const { error } = await sb.from('email_tasks').update({ details, reply_body: base }).eq('id', t.id);
   if (error) throw error;
   dropDraft(t.id); t.details = details; t.reply_body = base; render(); aiPoll();
 }
 $('main').addEventListener('input', e => {
   const ta = e.target.closest('textarea[data-k="reply_body"]'); if (!ta) return;
+  ta.dataset.edited = '1';
   const id = ta.closest('.card').dataset.t;
   S.drafts[id] = ta.value; saveDraft(id);
 });
@@ -1305,9 +1308,12 @@ $('main').addEventListener('click', async e => {
     if (act === 'lang') {
       const l = btn.dataset.l; if (l === t.lang) return;
       const cur = (cardEl.querySelector('[data-k="reply_body"]') || {}).value ?? replyText(t);
-      if (!sameText(cur, redraft(t))) {   // you edited it: translate YOUR text, don't redraw the template
-        await askAi(t, cur, l === 'fr' ? 'french' : 'english', '');
-        return toast(l === 'fr' ? '✨ Claude translates your text — ready in a few seconds' : '✨ Claude translates your text — ready in a few seconds');
+      if (!sameText(cur, redraft(t)) && !sameText(cur, redraft(t, { lang: l }))) {
+        // your own or Claude's text: the switch moves now, Claude translates it and puts it in the box
+        const { error } = await sb.from('email_tasks').update({ lang: l }).eq('id', t.id);
+        if (error) throw error; t.lang = l;
+        await askAi(t, cur, l === 'fr' ? 'french' : 'english', '', { apply: true });
+        return toast(l === 'fr' ? '✨ Traduction en cours — prête dans quelques secondes' : '✨ Translating to English — ready in a few seconds');
       }
       dropDraft(t.id);
       const body = redraft(t, { lang: l });
@@ -1326,6 +1332,14 @@ $('main').addEventListener('click', async e => {
       const base = (cardEl.querySelector('[data-k="reply_body"]') || {}).value ?? replyText(t);
       await askAi(t, base, sug.action || 'suggest', sug.instruction || '');
       return toast('✨ Redoing it with your edits');
+    }
+    if (act === 'lang-std') {   // Claude couldn't translate: the standard reply in the language you picked
+      const body = redraft(t);
+      const details = { ...(t.details || {}), ai_error: null, ai_request: null };
+      const { error } = await sb.from('email_tasks').update({ reply_body: body, details }).eq('id', t.id);
+      if (error) throw error;
+      dropDraft(t.id); t.reply_body = body; t.details = details; render();
+      return toast('Standard reply placed — review it, then Send');
     }
     if (act === 'ai-use') {
       const text = t.details && t.details.ai_suggestion && t.details.ai_suggestion.text;
