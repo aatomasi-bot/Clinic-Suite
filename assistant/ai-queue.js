@@ -29,6 +29,11 @@ export async function processAi({ tasks, run, realEmails, shareNames = false, ma
     if (req && !req.done) {                                        // a rewrite you asked for
       const base = req.base != null && String(req.base).trim() ? req.base : draft;   // the text as you had it when you asked
       const r = await aiReply({ run, action: req.action, instruction: req.instruction, draft: base, excerpt: d.excerpt, names, shareNames });
+      // EN/FR switch (apply): the translation replaces the reply, if it is still the text you had
+      if (req.apply && r.text && String(draft).trim() === String(base).trim()) {
+        updates.push({ id: t.id, reply_body: r.text, details: { ...d, ai_request: { ...req, done: now() }, ai_suggestion: null, ai_error: null } });
+        continue;
+      }
       updates.push({ id: t.id, details: { ...d, ai_request: { ...req, done: now() },
         ...(r.text ? { ai_suggestion: { text: r.text, action: req.action, instruction: req.instruction || '', base, at: now() }, ai_error: null } : { ai_error: r.error }) } });
     } else if (t.status === 'reply_ready' && !d.ai_suggestion && !d.ai_error) {   // first suggestion
@@ -50,7 +55,7 @@ export async function aiPass({ store, ai, run }) {
     const tasks = await store.tasksForAi();
     if (!tasks.length) return 0;
     const updates = await processAi({ tasks, run, realEmails: ai.realEmails === true, shareNames: ai.shareNames === true, maxPerRun: ai.maxPerRun || 4 });
-    for (const u of updates) await store.updateTask(u.id, { details: u.details });
+    for (const u of updates) await store.updateTask(u.id, { details: u.details, ...(u.reply_body != null ? { reply_body: u.reply_body } : {}) });
     if (updates.length) console.log(`[${new Date().toISOString()}] ai: ${updates.length} suggestion(s)`);
     return updates.length;
   } finally { fs.rmSync(LOCK, { force: true }); }

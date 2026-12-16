@@ -113,12 +113,15 @@ function apptText(lang, appointment) {
   return day + (m[4] ? (fr ? ` à ${+m[4]} h ${m[5]}` : ` at ${m[4]}:${m[5]}`) : '');
 }
 function questionSentence(lang, r, facts) {
-  if (facts && facts.files && facts.files.length > 1)
+  if (facts && facts.files && facts.files.length > 1 && facts.topic !== 'other')
     return (lang === 'fr' ? 'Merci pour votre message. Voici le suivi des dossiers :' : 'Thank you for your message. Here is an update on these files:')
       + '\n' + facts.files.map(f => '- ' + fileLine(lang, f)).join('\n');
+  const topic = facts && facts.topic;
   if (facts && facts.files) facts = facts.files[0] || {};
   const f = facts || {}, fr = lang === 'fr', file = r ? (fr ? ` pour le dossier ${r}` : ` for file ${r}`) : '';
   const about = r ? (fr ? ` concernant le dossier ${r}` : ` about file ${r}`) : '';
+  // Not about the appointment (Dec 15, 2026): never answer with the booking — say you'll look into it
+  if (topic === 'other') return fr ? `Merci pour votre message${about}. Je vérifie et je vous reviens rapidement.` : `Thank you for your message${about}. I will look into it and get back to you shortly.`;
   const day = apptText(lang, f.appointment), at = '';
   if (fr) {
     if (!r || !f.found) return `Merci pour votre message${about}. Je vérifie et je vous reviens rapidement.`;

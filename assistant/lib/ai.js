@@ -122,5 +122,10 @@ export async function aiReply({ run, action, instruction, draft, excerpt, names 
     const raw = await run(buildPrompt({ action, instruction: clean(instruction, names), draft: clean(draft, names), excerpt: clean(excerpt, names) }));
     const c = checkReply(raw, clean(draft, names), { shareNames });
     return c.ok ? { text: c.text } : { error: `Suggestion not used (${c.why})` };
-  } catch (e) { return { error: /usage limit|rate limit|quota/i.test(e.message) ? 'Claude usage limit reached — try later' : e.message }; }
+  } catch (e) {
+    if (/usage limit|rate limit|quota/i.test(e.message)) return { error: 'Claude usage limit reached — try later' };
+    if (/authenticat|oauth|log\s?in|unauthori[sz]ed|\b401\b|expired/i.test(e.message))
+      return { error: 'Claude needs you to sign in again on the Mac: open Terminal, type claude, then /login. Until then, edit the reply yourself.', auth: true };
+    return { error: e.message };
+  }
 }
