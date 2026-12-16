@@ -20,7 +20,7 @@ import { documentTypes, summarizeDocuments, isCopyDocument } from './lib/doctype
 import { findExisting, sameNameOtherFile, patientStatus, normFile } from './lib/match.js';
 import { buildRecord, toIsoDate } from './lib/record.js';
 import { parsePdf, parseScan, repeatsFor } from './lib/pdf.js';
-import { needsSignature, emailDueDate, cardNotes, signedBy, openingText, patientUpdate, closeRequest, questionTopic } from './lib/emailinfo.js';
+import { needsSignature, emailDueDate, cardNotes, signedBy, openingText, patientUpdate, closeRequest, questionTopic, closeContext } from './lib/emailinfo.js';
 import { excerptOf, redact } from './lib/ai.js';
 import { fileNumbersIn, messageText, learnedType, PDF_TYPES } from './lib/cases.js';
 import { testFolderSource, imapSource } from './lib/sources.js';
@@ -64,7 +64,8 @@ export { needsSignature } from './lib/emailinfo.js';
 
 function existingSummary(p) {
   return p ? { id: p.id, file_number: p.file_number, patient_name: p.patient_name, status: patientStatus(p),
-               dose_prescribed: p.dose_prescribed ?? null, doses_remaining: p.doses_remaining ?? null } : null;
+               dose_prescribed: p.dose_prescribed ?? null, doses_remaining: p.doses_remaining ?? null,
+               due_date: p.due_date ?? null, appointment: p.appointment_date_time ?? null, confirmed: !!p.appointment_confirmed } : null;
 }
 
 const emailRef = e => ({ from: e.from, subject: e.subject, date: e.date, message_id: e.messageId, folder: e.folder || null });
@@ -205,9 +206,21 @@ export async function runIntake({ source, store, rules, replies = {}, isTest, lo
       if (!closeNo) warnings.push('No file number found — find the patient yourself.');
       else if (!existing) warnings.push(`File #${closeNo} is not in VaPiq.`);
       else if (existing.archived) warnings.push('This file is on hold in VaPiq — closing it deletes the record.');
+      // Context for the card (Dec 15, 2026): the dates in her email next to what VaPiq has
+      const said = closeContext(email.bodyText, email.date);
+      const nice = d => new Date(d.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }) + (d.length > 10 ? ' ' + d.slice(11, 16) : '');
+      let vapiqLast = '';
+      if (existing && store.lastInjection) { try { vapiqLast = await store.lastInjection(closeNo); } catch {} }
+      const appt = existing && existing.appointment_date_time ? String(existing.appointment_date_time).slice(0, 16) : '';
+      if (appt && appt.slice(0, 10) >= String(email.date ? new Date(email.date).toISOString() : new Date().toISOString()).slice(0, 10))
+        warnings.push(`An appointment is booked for ${nice(appt)}${existing.appointment_confirmed ? ' (confirmed)' : ''} — tell the patient it is cancelled.`);
+      if (said.last && vapiqLast && said.last !== vapiqLast)
+        warnings.push(`Medicum's last injection (${nice(said.last)}) is not the last one in VaPiq (${nice(vapiqLast)}) — check before deleting.`);
+      const names = existing ? [existing.patient_name] : [];
       const id = await store.insertTask({ ...replyBase, kind: 'close_file', status: 'todo', source_key: key,
         file_number: closeNo || null, existing_patient: existingSummary(existing), warnings, reply_body: draft('close_file', closeNo),
-        details: { excerpt, signature: replies.signature || '' } });
+        details: { excerpt: excerptOf(email.bodyText, names), signature: replies.signature || '',
+                   close: { said_last: said.last || null, said_next: said.next || null, vapiq_last: vapiqLast || null } } });
       await store.audit('ASSISTANT_CLOSE_REQUEST', closeNo, { task_id: id, test: !!isTest });
       counts.closes++;
       log(`  close   card ${id}${warnings.length ? ` (${warnings.length} warning${warnings.length > 1 ? 's' : ''})` : ''}`);

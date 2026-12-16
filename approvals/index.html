@@ -170,6 +170,12 @@ details.form[open] summary::after{transform:rotate(90deg)}
 .cact small{display:block;color:var(--ink-3);font-weight:400;margin-top:2px}
 .asked{font-size:14px;line-height:1.45;white-space:pre-line;margin-top:10px;padding:8px 12px;border-left:3px solid var(--line);color:var(--ink-2);max-height:220px;overflow:auto}
 .asked span{display:block;font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:2px}
+.cfacts{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.cfacts th,.cfacts td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+.cfacts thead th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);font-weight:800}
+.cfacts tbody th{font-weight:700;color:var(--ink-2);width:34%}
+.cfacts td.off{color:#B26A00;font-weight:800}
+@media (prefers-color-scheme:dark){.cfacts td.off{color:#F5B451}}
 .lang{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
 .lang button{border:0;background:none;padding:5px 12px;font-size:12.5px;font-weight:800;color:var(--ink-3)}
 .lang button.on{background:var(--teal);color:#fff}
@@ -928,10 +934,26 @@ function rxCard(item) {
 function closeCard(item) {
   const t = item.t, e = t.existing_patient, active = !!e;   // closing a file deletes the record (on hold or not)
   return `${cardOpen(item, '📁', 'ic-close')}<div class="ctitle"><div class="kind">Close file</div><b>File ${fileRef(t.file_number, t.subject_ref)}</b><div class="meta">${from(t)}</div></div>${chips(item)}</div>
+    ${t.details && t.details.excerpt ? `<div class="asked"><span>${esc(t.to_name || 'Coordinator')} wrote</span>${esc(t.details.excerpt)}</div>` : ''}
+    ${closeFacts(t)}
     ${warnBox(t.warnings)}
     ${patientLine(e)}
     <div class="acts"><button class="btn ghost" data-act="dismiss-task" title="No action — the email stays in your Inbox, unread">Leave it</button>
       ${active ? `<button class="btn pri" data-act="close-file">${t.is_test ? 'Delete (test)' : '🗑 Delete file'}</button>` : `<button class="btn pri" data-act="reply-anyway">Reply anyway</button>`}</div></article>`;
+}
+// Close card context (Dec 15, 2026): Medicum's dates next to VaPiq's, a mismatch in amber
+function closeFacts(t) {
+  const c = (t.details && t.details.close) || {}, e = t.existing_patient || null;
+  if (!c.said_last && !c.said_next && !e) return '';
+  const appt = e && e.appointment ? String(e.appointment) : '';
+  const apptTxt = appt ? dayLabel(appt.slice(0, 10)) + (appt.length > 10 ? ' ' + appt.slice(11, 16) : '') + (e.confirmed ? ' ✓' : '') : '';
+  const off = (a, b) => a && b && a !== b ? ' class="off"' : '';
+  const row = (k, med, vq, bad) => `<tr><th>${k}</th><td>${med ? dayLabel(med) : '—'}</td><td${bad}>${vq || '—'}</td></tr>`;
+  return `<table class="cfacts"><thead><tr><th></th><th>Medicum</th><th>VaPiq</th></tr></thead><tbody>
+    ${row('Last injection', c.said_last, c.vapiq_last ? dayLabel(c.vapiq_last) : '', off(c.said_last, c.vapiq_last))}
+    ${row('Next / due', c.said_next, e && e.due_date ? dayLabel(e.due_date) : '', '')}
+    ${apptTxt ? `<tr><th>Appointment</th><td>—</td><td class="off">${esc(apptTxt)}</td></tr>` : ''}
+  </tbody></table>`;
 }
 // On hold / back / permanent — what VaPiq will do, then the drafted reply
 const UPDATE = {

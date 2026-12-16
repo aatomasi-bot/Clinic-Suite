@@ -90,6 +90,16 @@ export function openingText(body) {
 const CLOSE_RE = /\b(?:close|closing|closed)\s+(?:the\s+|his\s+|her\s+|this\s+|their\s+)?(?:patient(?:'s)?\s+)?(?:file|dossier|case)\b|\bfile\s+(?:can|should|must|needs?\s+to)\s+be\s+closed\b|\bfermer\s+(?:le\s+|ce\s+|son\s+)?dossier\b|\bfermeture\s+(?:du\s+|de\s+(?:ce\s+)?)?dossier\b|\bdossier\s+(?:est\s+)?(?:à|a)\s+fermer\b|\bdossier\s+(?:peut|doit)\s+[êe]tre\s+ferm[ée]/i;
 // "Please do not close file", "ne pas fermer le dossier" → not a request
 const NEG_RE = /\b(?:do\s+not|don['’]?t|not|never|no\s+need\s+to|ne\s+pas|pas|ne|n['’]|sans)\s+(?:\w+\s+){0,2}$/i;
+// What a close request says about the dates (Dec 15, 2026):
+//   "• Last injection date: October 03 2026" / "Date de la dernière injection : 3 octobre 2026"
+//   "• Next projected injection date: December 26 2026" / "Prochaine injection prévue : 26 décembre 2026"
+const LAST_RE = /(?:last\s+injection(?:\s+date)?|date\s+of\s+(?:the\s+)?last\s+injection|derni[èe]re\s+injection|date\s+de\s+(?:la\s+)?derni[èe]re\s+injection)\s*(?:date)?\s*(?:was|:|-|–|le)?\s*([^\n•;]{4,40})/i;
+const NEXT_RE = /(?:next\s+(?:projected\s+|planned\s+|scheduled\s+)?injection(?:\s+date)?|prochaine\s+injection(?:\s+pr[ée]vue)?|date\s+de\s+(?:la\s+)?prochaine\s+injection(?:\s+pr[ée]vue)?)\s*(?:date)?\s*(?:is|was|:|-|–|le)?\s*([^\n•;]{4,40})/i;
+export function closeContext(body = '', emailDate = new Date()) {
+  const text = String(body || '').replace(/\r/g, '');
+  const pick = re => { const m = text.match(re); return m ? readDate(m[1].trim().replace(/^(?:on|le)\s+/i, ''), emailDate) : ''; };
+  return { last: pick(LAST_RE), next: pick(NEXT_RE) };
+}
 export function closeRequest(body = '') {
   const text = openingText(body), re = new RegExp(CLOSE_RE.source, 'gi');
   for (const m of text.matchAll(re)) if (!NEG_RE.test(text.slice(Math.max(0, m.index - 40), m.index))) return true;
