@@ -66,3 +66,26 @@ test('EN/FR switch: the translation replaces the reply; an expired Claude sign-i
   const r = await aiReply({ run: async () => { throw new Error('Failed to authenticate: OAuth session expired and could not be refreshed'); }, action: 'english', draft: base, excerpt: '' });
   assert.match(r.error, /sign in again on the Mac/);
 });
+
+test('close card context: the dates in her email, VaPiq\'s last injection, a booked appointment', async () => {
+  const { closeContext } = await import('../lib/emailinfo.js');
+  const body = 'Hi Abdul,\nPlease close the file for Mr. [patient] 28894\n• Last injection date: October 03 2026\n• Next projected injection date: December 26 2026';
+  assert.deepEqual(closeContext(body, '2026-12-15'), { last: '2026-10-03', next: '2026-12-26' });
+  assert.deepEqual(closeContext('Merci de fermer le dossier.\nDate de la dernière injection : 3 octobre 2026\nProchaine injection prévue : 26 décembre 2026', '2026-12-15'), { last: '2026-10-03', next: '2026-12-26' });
+  assert.deepEqual(closeContext('Please close the file.', '2026-12-15'), { last: '', next: '' });
+
+  const dir = path.join(tmp, 'inbox2'); fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'c.json'), JSON.stringify({ messageId: '<ctx@fake.local>', from: 'Julie Exemple <julie.exemple@medicum.ca>',
+    subject: 'Patient CT 98004', bodyText: body.replace('28894', '98004'), date: '2026-12-15T15:00:00Z' }));
+  const pts = JSON.parse(fs.readFileSync(fixtures, 'utf8')).map(p => p.file_number === '98004' ? { ...p, due_date: '2026-12-26', appointment_date_time: '2026-12-26T08:30', appointment_confirmed: true } : p);
+  const pf = path.join(tmp, 'pts2.json'); fs.writeFileSync(pf, JSON.stringify(pts));
+  const store = offlineStore({ patientsFile: pf, outFile: path.join(tmp, 'out2.json') });
+  store.lastInjection = async () => '2026-09-05';
+  await runIntake({ source: testFolderSource(dir), store, rules, replies: { signature: 'Sig' }, isTest: true, log: () => {}, relatedStateFile: path.join(tmp, 'rel2.json') });
+  const t = store.tasks.find(x => x.kind === 'close_file');
+  assert.deepEqual(t.details.close, { said_last: '2026-10-03', said_next: '2026-12-26', vapiq_last: '2026-09-05' });
+  assert.equal(t.existing_patient.due_date, '2026-12-26');
+  assert.ok(t.warnings.some(w => /appointment is booked for Sat, Dec 26 08:30 \(confirmed\)/.test(w)));
+  assert.ok(t.warnings.some(w => /not the last one in VaPiq \(Sat, Sep 5\)/.test(w)));
+  assert.doesNotMatch(t.details.excerpt, /Testcase/, 'the patient name is not on the card text');
+});

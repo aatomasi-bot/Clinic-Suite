@@ -71,7 +71,7 @@ export async function supabaseStore(cfg) {
     async loadPatients() {
       const out = [];
       for (let from = 0; ; from += 1000) {
-        const page = must(await sb.from('patients').select('id,file_number,patient_name,archived,pending,dose_prescribed,doses_remaining,appointment_date_time,appointment_confirmed').range(from, from + 999));
+        const page = must(await sb.from('patients').select('id,file_number,patient_name,archived,pending,dose_prescribed,doses_remaining,due_date,appointment_date_time,appointment_confirmed').range(from, from + 999));
         out.push(...page);
         if (page.length < 1000) return out;
       }
@@ -253,6 +253,11 @@ export async function supabaseStore(cfg) {
       return out;
     },
     async logEmail(row) { must(await sb.from('dubbi_emails').upsert(row, { onConflict: 'message_id', ignoreDuplicates: true })); },
+    // The last injection recorded in VaPiq for a file (close-file card, Dec 15, 2026) → 'YYYY-MM-DD' or ''
+    async lastInjection(fileNumber) {
+      const { data, error } = await sb.from('injections').select('injection_date').eq('file_number', String(fileNumber)).order('injection_date', { ascending: false }).limit(1);
+      return error || !data || !data.length ? '' : String(data[0].injection_date || '').slice(0, 10);
+    },
     async caseEmails(days) {
       const since = new Date(Date.now() - days * 864e5).toISOString(), out = [];
       for (let from = 0; ; from += 1000) {
