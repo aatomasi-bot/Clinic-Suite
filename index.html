@@ -10950,37 +10950,34 @@ function _openPatientFromLink() {
 window._openPatientFromLink = _openPatientFromLink;
 // Open the patient's card in the right tab (used by notes import, the raw finder and the scheduler's 👁)
 function goToPatient(fn) {
-  const p = patients.find(pt => String(pt['File Number']) === String(fn));
-  if (!p) { showToast('Patient not found in current data', 'warn'); return; }
-  // Determine best tab — Archived MUST be checked first; an archived patient
-  // can also have Pending=true or old appointment data, which would otherwise
-  // incorrectly route to those tabs instead of Archived where they actually live.
-  const today    = todayStr();
-  const apptDate = p['Appointment Date & Time'] ? p['Appointment Date & Time'].split('T')[0] : null;
-  const conf     = !!(p['Appointment Confirmed'] && apptDate);
-  let tab = 'all';
-  if      (p['Archived'])                                 tab = 'archived';
-  else if (p['Pending'])                                  tab = 'all'; // NMR/zero-dose patients now in All Active
-  // Appointment-based routing takes priority over injection_administered.
-  // A patient with a new confirmed appointment must go to today/scheduled
-  // even if injection_administered=true from a previous cycle.
-  else if (apptDate === today && conf)                    tab = 'today';
-  else if (apptDate && apptDate > today && conf)          tab = 'scheduled';
-  else if (apptDate && apptDate < today && conf && !p['Injection Administered']) tab = 'overdue';
-  else if (p['Due Date'] && p['Due Date'] < today && !p['Injection Administered']) tab = 'overdue';
-  else                                                    tab = 'all';
+  // Dec 16, 2026: find the card where the list really shows it. The old guess sent a patient
+  // past their due date (not booked) to Overdue, which only lists missed bookings — no card.
+  const norm = v => String(v ?? '').trim().replace(/^#/, '').replace(/^0+(?=\d)/, '');
+  const p = patients.find(pt => norm(pt['File Number']) === norm(fn));
+  if (!p) { showToast(`File #${norm(fn)} is not in VaPiq`, 'warn'); return; }
+  const si = document.getElementById('searchInput');
+  if (typeof _callMode !== 'undefined' && _callMode !== 'off' && typeof _cmSet === 'function') _cmSet('off');   // the full card, not the call list
+  searchQuery = ''; if (si) si.value = '';                       // an old search would hide the card
+  const was = currentTab; let tab = null;
+  for (const t of ['today', 'scheduled', 'overdue', 'all', 'archived', 'cpp']) {
+    currentTab = t;
+    if (getFilteredPatients().some(x => x.id === p.id)) { tab = t; break; }
+  }
+  currentTab = was;
+  if (!tab) { searchQuery = String(p['File Number']).toLowerCase(); if (si) si.value = p['File Number']; tab = was; }   // in no tab: search shows everyone
   switchView('patients');
   switchToTab(tab);
-  setTimeout(() => {
+  let tries = 0;
+  const show = () => {
     const card = document.querySelector(`.patient-card[data-id="${p.id}"]`);
-    if (card) {
-      card.classList.add('expanded');
-      card.scrollIntoView({ behavior:'smooth', block:'center' });
-      card.style.outline = '3px solid var(--amber)';
-      card.style.outlineOffset = '2px';
-      setTimeout(() => { card.style.outline=''; card.style.outlineOffset=''; }, 2500);
-    }
-  }, 250);
+    if (!card) { if (++tries < 12) setTimeout(show, 150); else showToast('Could not show the card — search for #' + norm(fn), 'warn'); return; }
+    card.classList.add('expanded');
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.style.outline = '3px solid var(--amber)';
+    card.style.outlineOffset = '2px';
+    setTimeout(() => { card.style.outline = ''; card.style.outlineOffset = ''; }, 2500);
+  };
+  setTimeout(show, 250);
 }
 
 
@@ -11670,8 +11667,10 @@ function rv2Compare() {
     if (why.length) diff.push([`${x.name || v['Patient Name']} #${x.file || rv2Fn(v)}`, why.join(' · '), `Row ${x.rn}`]); else same++;
   });
   RV2.cmp = { diff, notIn, only, write, same };
+  const inV = new Set(patients.map(rv2Fn));
+  const tap = t => { const m = String(t).match(/#(\d{4,6})\b/); return m && inV.has(m[1]) ? ` onclick="rv2Open('${m[1]}')"` : ' style="cursor:default"'; };
   const grp = (t, c, rows) => rows.length ? `<div class="rv2-grp"><div class="rv2-gh rv2-gh--${c}">${t} <b>${rows.length}</b></div>${rows.map(r =>
-    `<div class="rv2-li"><span>${rv2Esc(r[0])}</span><small>${rv2Esc(r[1])}${r[2] ? ' · ' + rv2Esc(r[2]) : ''}</small></div>`).join('')}</div>` : '';
+    `<div class="rv2-li"${tap(r[0])}><span>${rv2Esc(r[0])}</span><small>${rv2Esc(r[1])}${r[2] ? ' · ' + rv2Esc(r[2]) : ''}</small></div>`).join('')}</div>` : '';
   out.innerHTML = `<div class="rv2-kpis"><div class="rv2-kpi"><b>${same}</b><span>Match</span></div><div class="rv2-kpi"><b class="warn">${diff.length}</b><span>Different</span></div>
       <div class="rv2-kpi"><b class="bad">${notIn.length}</b><span>Not in Excel</span></div><div class="rv2-kpi"><b>${only.length}</b><span>Only in Excel</span></div></div>
     ${grp('⚠ Different', 'warn', diff)}${grp('✕ Not in Excel', 'bad', notIn)}${grp('＋ Only in Excel', 'info', only)}
@@ -11861,7 +11860,7 @@ function rv2PortalCompare(quiet) {
   if (ta.value.trim()) { try { localStorage.setItem(RV2_PORTAL_KEY, JSON.stringify(P)); } catch {} }
   rv2PortalInfo();
   const D = rv2PortalDiff(P);
-  const li = r => `<div class="rv2-li" onclick="rv2Open('${rv2Esc(r.p ? rv2Fn(r.p) : r.fn)}')"><span>${rv2Esc(r.p ? (r.p['Patient Name'] || '') : r.t)} ${r.p ? `<small>#${rv2Esc(rv2Fn(r.p))}</small>` : ''}</span><small>${rv2Esc(r.why)}</small></div>`;
+  const li = r => `<div class="rv2-li" onclick="${r.p ? `rv2Open('${rv2Esc(rv2Fn(r.p))}')` : `toast('File #${rv2Esc(r.fn)} is not in VaPiq yet — add it when its documents arrive','','ℹ️')`}"><span>${rv2Esc(r.p ? (r.p['Patient Name'] || '') : r.t)} ${r.p ? `<small>#${rv2Esc(rv2Fn(r.p))}</small>` : ''}</span><small>${rv2Esc(r.why)}</small></div>`;
   const grp = (t, c, rows) => rows.length ? `<div class="rv2-grp"><div class="rv2-gh rv2-gh--${c}">${t} <b>${rows.length}</b></div>${rows.map(li).join('')}</div>` : '';
   out.innerHTML = `<div class="rv2-kpis"><div class="rv2-kpi"><b>${D.same}</b><span>Match</span></div><div class="rv2-kpi"><b class="bad">${D.notIn.length + D.gone.length}</b><span>Missing</span></div>
       <div class="rv2-kpi"><b class="warn">${D.date.length + D.hold.length}</b><span>Different</span></div><div class="rv2-kpi"><b class="warn">${D.confirm.length + D.report.length}</b><span>To do on portal</span></div></div>
