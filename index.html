@@ -10980,9 +10980,15 @@ function goToPatient(fn) {
     card.classList.add('expanded');
     // The page scrolls smoothly by default (CSS), so far down a long list jump there at once —
     // a glide of thousands of pixels gets cut short by the switch to the list's own scroll to the top
-    const r = card.getBoundingClientRect();
-    const top = Math.max(0, window.scrollY + r.top - Math.max(80, (window.innerHeight - r.height) / 2));
-    window.scrollTo({ top, behavior: Math.abs(r.top) > window.innerHeight * 2 ? 'instant' : 'smooth' });
+    // On a wide screen the list scrolls inside its own panel (#mainContent), on a phone the page scrolls
+    let box = card.parentElement;
+    while (box && box !== document.body && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+    const usePage = !box || box === document.body;
+    const r = card.getBoundingClientRect(), view = usePage ? window.innerHeight : box.clientHeight;
+    const boxTop = usePage ? 0 : box.getBoundingClientRect().top;
+    const now = usePage ? window.scrollY : box.scrollTop;
+    const top = Math.max(0, now + (r.top - boxTop) - Math.max(80, (view - r.height) / 2));
+    (usePage ? window : box).scrollTo({ top, behavior: Math.abs(r.top - boxTop) > view * 2 ? 'instant' : 'smooth' });
     card.style.outline = '3px solid var(--amber)';
     card.style.outlineOffset = '2px';
     setTimeout(() => { card.style.outline = ''; card.style.outlineOffset = ''; }, 2500);
@@ -11805,7 +11811,7 @@ function rv2SetSrc(src) {
   document.getElementById('rv2CmpXl').classList.toggle('hidden', src !== 'xl');
   document.getElementById('rv2CmpPortal').classList.toggle('hidden', src !== 'portal');
   const bm = document.getElementById('rv2Bm'); if (bm) bm.setAttribute('href', rv2BmCode());
-  if (src === 'portal') { const P = rv2PortalLoad(); if (P && !document.getElementById('rv2Portal').value) { rv2PortalInfo(); rv2PortalCompare(true); } }
+  if (src === 'portal') rv2PortalInfo();   // the last read is only described; Compare shows it again
 }
 // Pasted text → { from, to, at, rows: [{ file, coord, sent, appt, conf, status, report }] }
 // Accepts the bookmark's text, or the table copied by hand (columns found by their names).
@@ -11830,9 +11836,21 @@ function rv2PortalParse(text) {
 const RV2_PORTAL_KEY = 'vapiq_portal_v1';   // file numbers, dates and status only — kept on this device
 function rv2PortalLoad() { try { return JSON.parse(localStorage.getItem(RV2_PORTAL_KEY) || 'null'); } catch { return null; } }
 function rv2PortalInfo() {
-  const P = rv2PortalParse(document.getElementById('rv2Portal').value) || rv2PortalLoad();
+  const typed = rv2PortalParse(document.getElementById('rv2Portal').value);
+  const P = typed || rv2PortalLoad();
   const el = document.getElementById('rv2PortalInfo'); if (!el) return;
-  el.textContent = P && P.rows.length ? `${P.rows.length} visits · ${rv2Day(P.from)} → ${rv2Day(P.to)} · read ${new Date(P.at).toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : 'Nothing read yet.';
+  if (!P || !P.rows.length) { el.textContent = 'Nothing read yet.'; return; }
+  const when = new Date(P.at), days = Math.floor((Date.now() - when) / 86400000);
+  const age = days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
+  el.innerHTML = `${typed ? 'Pasted' : 'Last read'}: <b>${P.rows.length} visits</b> · ${rv2Esc(rv2Day(P.from))} → ${rv2Esc(rv2Day(P.to))} · read ${rv2Esc(when.toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }))} (${age})`
+    + (typed ? '' : ` · <a href="#" onclick="event.preventDefault();rv2PortalClear()">🗑 Clear</a>`);
+}
+function rv2PortalClear() {
+  try { localStorage.removeItem(RV2_PORTAL_KEY); } catch {}
+  document.getElementById('rv2Portal').value = '';
+  document.getElementById('rv2PortalOut').innerHTML = '';
+  rv2PortalInfo(); try { rv2Init(); } catch {}
+  toast('Portal read cleared', '', '🗑');
 }
 const rv2Days = (a, b) => Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 86400000);
 // What differs between the portal and VaPiq (also feeds Checks)
@@ -11886,7 +11904,7 @@ function rv2Init() {
   if (RV2.mode !== 'chk') { try { const C = rv2Checks(); const n = C.unbilled.length + C.rx.length + C.lost.length + C.miss.length + (C.portal ? C.portal.confirm.length + C.portal.report.length : 0); document.getElementById('rv2ChkN').textContent = n || ''; } catch {} }
 }
 Object.assign(window, { rv2Init, rv2Render, rv2SetMode, rv2SetView, rv2SetChip, rv2Sort, rv2Open, rv2ExportXls, rv2Copy, rv2Print,
-  rv2NotesInfo, rv2LoadExcel, rv2Compare, rv2DownloadXls, rv2CopyDiff, rv2SetSrc, rv2CopyBm, rv2PortalInfo, rv2PortalCompare, rv2PortalParse, rv2PortalBookmark });
+  rv2NotesInfo, rv2LoadExcel, rv2Compare, rv2DownloadXls, rv2CopyDiff, rv2SetSrc, rv2CopyBm, rv2PortalInfo, rv2PortalCompare, rv2PortalParse, rv2PortalBookmark, rv2PortalClear });
 </script>
 
 </body>
