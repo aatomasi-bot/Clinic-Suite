@@ -1243,6 +1243,7 @@ body.mm-select .mm-bar { display: flex; }
 .rv2-grp { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-top: 8px; overflow: hidden; }
 .rv2-gh { padding: 8px 12px; font-size: 12.5px; font-weight: 800; background: var(--bg); border-bottom: 1px solid var(--border); }
 .rv2-gh b { margin-left: 4px; }
+.rv2-bm { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; background: linear-gradient(135deg, var(--teal), var(--teal-dark)); color: #fff !important; font-weight: 800; font-size: 13px; text-decoration: none; cursor: grab; }
 .rv2-gh--warn { color: #9A5B06; } .rv2-gh--bad { color: #B42828; } .rv2-gh--info { color: var(--teal-dark); }
 .rv2-li { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; }
 .rv2-li:last-child { border-bottom: 0; }
@@ -3183,6 +3184,26 @@ a:focus:not(:focus-visible) { outline: none; }
 
   <!-- COMPARE -->
   <div id="rv2PCmp" class="hidden">
+    <div class="rv2-seg rv2-seg--sm" id="rv2Src" style="margin-bottom:10px">
+      <button class="on" data-s="xl" onclick="rv2SetSrc('xl')">📝 Notes + Excel</button>
+      <button data-s="portal" onclick="rv2SetSrc('portal')">🌐 Medicum portal</button>
+    </div>
+    <div id="rv2CmpPortal" class="hidden">
+      <div class="rv2-card">
+        <div class="rv2-h">1 · The bookmark <small>once, on your Mac</small></div>
+        <div class="rv2-sub" style="margin-bottom:8px">Drag this button to your browser's bookmarks bar. It only <b>reads</b> the portal's My Schedule table and copies file numbers, dates and status. No names, no addresses, no password.</div>
+        <div class="rv2-actions"><a id="rv2Bm" class="rv2-bm" href="#" onclick="event.preventDefault();toast('Drag it to your bookmarks bar — it works on the Medicum portal','','📥')">📥 VaPiq: read portal</a>
+          <button onclick="rv2CopyBm()">📋 Copy bookmark code</button></div>
+      </div>
+      <div class="rv2-card">
+        <div class="rv2-h">2 · On the portal <small>My Schedule → pick the dates → tap the bookmark</small></div>
+        <textarea id="rv2Portal" class="form-control" rows="4" placeholder="Then paste here (⌘V). You can also paste the table copied by hand." oninput="rv2PortalInfo()"></textarea>
+        <div id="rv2PortalInfo" class="rv2-sub"></div>
+      </div>
+      <button class="run-report-btn" onclick="rv2PortalCompare()">⇄ Compare with VaPiq</button>
+      <div id="rv2PortalOut"></div>
+    </div>
+    <div id="rv2CmpXl">
     <div class="rv2-card">
       <div class="rv2-h">1 · Apple Notes <small>paste the lines from your note (optional)</small></div>
       <textarea id="rv2Notes" class="form-control" rows="5" placeholder="Name 12345, 30 mg x 3, address, phone, right side, 3 July 2026, …" oninput="rv2NotesInfo()"></textarea>
@@ -3199,6 +3220,7 @@ a:focus:not(:focus-visible) { outline: none; }
     <label class="rv2-check"><input type="checkbox" id="rv2UseVapiq" checked> Also compare with VaPiq (patients in the month above)</label>
     <button class="run-report-btn" onclick="rv2Compare()">⇄ Compare</button>
     <div id="rv2CmpOut"></div>
+    </div>
   </div>
 
   <!-- CHECKS -->
@@ -11721,7 +11743,10 @@ function rv2Checks() {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(p['Due Date'] || '')) w.push('due date');
     return w.length ? { p, why: 'Missing ' + w.join(', ') } : null;
   }).filter(Boolean);
-  return { unbilled, invoiceStarted, rx, lost, miss };
+  // 6–7. From the last portal read (Compare → Medicum portal): confirm there, reports to fill
+  let portal = null; const P = rv2PortalLoad();
+  if (P && P.rows && P.rows.length) { try { const D = rv2PortalDiff(P); portal = { at: P.at, confirm: D.confirm, report: D.report }; } catch {} }
+  return { unbilled, invoiceStarted, rx, lost, miss, portal };
 }
 function rv2RenderChecks() {
   const C = rv2Checks(), m = rv2MonthName(rv2Month());
@@ -11732,17 +11757,127 @@ function rv2RenderChecks() {
     card('unb', '🧾', 'Unbilled visits', `${m} · injections not on the invoice`, C.unbilled, unbNote) +
     card('rx', '💊', 'Prescription renewals', '0 or 1 dose left · ask for a new prescription', C.rx) +
     card('lost', '🔍', 'Lost to follow-up', 'Due over 30 days ago · nothing booked', C.lost) +
-    card('miss', '📇', 'Missing info', 'No phone, address, postal code, dose or due date', C.miss);
-  const n = C.unbilled.length + C.rx.length + C.lost.length + C.miss.length;
+    card('miss', '📇', 'Missing info', 'No phone, address, postal code, dose or due date', C.miss) +
+    (C.portal ? card('pconf', '🌐', 'Confirm on the portal', `Confirmed in VaPiq, not on the portal · portal read ${rv2Day(C.portal.at.slice(0, 10))}`, C.portal.confirm) +
+      card('prep', '📝', 'Portal reports to fill', `Injected, report not filled · portal read ${rv2Day(C.portal.at.slice(0, 10))}`, C.portal.report)
+      : `<div class="rv2-sub" style="padding:10px 2px">🌐 Read the Medicum portal (Compare → Medicum portal) to also see visits to confirm and reports to fill there.</div>`);
+  const n = C.unbilled.length + C.rx.length + C.lost.length + C.miss.length + (C.portal ? C.portal.confirm.length + C.portal.report.length : 0);
   const b = document.getElementById('rv2ChkN'); if (b) b.textContent = n ? n : '';
+}
+// ══ Medicum portal (Dec 16, 2026) ══════════════════════════════════════════════
+// The bookmark runs on portal.medicum.ca (My Schedule), reads the table and copies
+// file #, coordinator first name, dates, status and report state — never names,
+// addresses or anything else. Read-only: it clicks nothing on the portal.
+function rv2PortalBookmark() {
+  const t = document.querySelector('table'), head = t && t.tHead ? t.tHead.innerText : '';
+  if (!t || !/File\s*#/i.test(head)) { alert('VaPiq: open "My Schedule" on the Medicum portal first.'); return; }
+  const H = [...t.tHead.rows[0].cells].map(c => c.innerText.trim().toLowerCase());
+  const ix = n => H.findIndex(h => h.startsWith(n));
+  const iF = ix('file'), iC = ix('coord'), iS = ix('date sent'), iA = ix('appointment'), iK = ix('confirmed'), iT = ix('status'), iR = ix('report');
+  const d = s => { const m = String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})\s*([ap]m))?/i); if (!m) return '';
+    let h = +m[4] || 0; if (m[6]) { if (/pm/i.test(m[6]) && h < 12) h += 12; if (/am/i.test(m[6]) && h === 12) h = 0; }
+    return m[3] + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0') + (m[4] ? ' ' + String(h).padStart(2, '0') + ':' + m[5] : ''); };
+  const v = n => { const e = document.querySelector('[name="' + n + '"]'); return e ? e.value : ''; };
+  const L = ['VAPIQ-PORTAL\t1\t' + d(v('from_date')) + '\t' + d(v('to_date')) + '\t' + new Date().toISOString()];
+  [...t.tBodies[0].rows].forEach(r => { const c = r.cells, g = i => (i < 0 || !c[i]) ? '' : c[i].innerText.trim(); const f = g(iF).match(/\d{4,6}/); if (!f) return;
+    L.push([f[0], g(iC).split(/\s+/)[0], d(g(iS)), d(g(iA)), d(g(iK)), g(iT), /print/i.test(g(iR)) ? 'done' : 'todo'].join('\t')); });
+  const txt = L.join('\n'), n = L.length - 1;
+  const ok = () => alert('VaPiq: ' + n + ' visits copied (file numbers and dates only).\nPaste them in VaPiq → Reports → Compare → Medicum portal.');
+  const fb = () => { const a = document.createElement('textarea'); a.value = txt; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); ok(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb();
+}
+const rv2BmCode = () => 'javascript:' + encodeURIComponent('(' + rv2PortalBookmark.toString() + ')()');
+async function rv2CopyBm() {
+  try { await navigator.clipboard.writeText(rv2BmCode()); toast('Copied — make a new bookmark and paste this as its address', '', '📋'); }
+  catch { toast('Could not copy — drag the button instead', 'warning'); }
+}
+function rv2SetSrc(src) {
+  document.querySelectorAll('#rv2Src button').forEach(b => b.classList.toggle('on', b.dataset.s === src));
+  document.getElementById('rv2CmpXl').classList.toggle('hidden', src !== 'xl');
+  document.getElementById('rv2CmpPortal').classList.toggle('hidden', src !== 'portal');
+  const bm = document.getElementById('rv2Bm'); if (bm) bm.setAttribute('href', rv2BmCode());
+  if (src === 'portal') { const P = rv2PortalLoad(); if (P && !document.getElementById('rv2Portal').value) { rv2PortalInfo(); rv2PortalCompare(true); } }
+}
+// Pasted text → { from, to, at, rows: [{ file, coord, sent, appt, conf, status, report }] }
+// Accepts the bookmark's text, or the table copied by hand (columns found by their names).
+function rv2PortalParse(text) {
+  const lines = String(text || '').split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) return null;
+  const iso = s => { const m = String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : (String(s).match(/\d{4}-\d{2}-\d{2}/) || [''])[0]; };
+  if (/^VAPIQ-PORTAL\t/.test(lines[0])) {
+    const [, , from, to, at] = lines[0].split('\t');
+    const rows = lines.slice(1).map(l => { const [file, coord, sent, appt, conf, status, report] = l.split('\t');
+      return { file, coord: coord || '', sent: sent || '', appt: (appt || '').slice(0, 10), conf: conf || '', status: status || '', report: report === 'done' ? 'done' : 'todo' }; }).filter(r => /^\d{4,6}$/.test(r.file));
+    return { from, to, at, rows };
+  }
+  const hi = lines.findIndex(l => /File\s*#/i.test(l) && /\t/.test(l)); if (hi < 0) return null;
+  const H = lines[hi].split('\t').map(h => h.trim().toLowerCase()), ix = n => H.findIndex(h => h.startsWith(n));
+  const iF = ix('file'), iC = ix('coord'), iS = ix('date sent'), iA = ix('appointment'), iK = ix('confirmed'), iT = ix('status'), iR = ix('report');
+  const rows = lines.slice(hi + 1).map(l => { const c = l.split('\t'), g = i => (i < 0 ? '' : String(c[i] || '').trim()); const f = g(iF).match(/\d{4,6}/); if (!f) return null;
+    return { file: f[0], coord: g(iC).split(/\s+/)[0], sent: iso(g(iS)), appt: iso(g(iA)), conf: iso(g(iK)), status: g(iT), report: /print/i.test(g(iR)) ? 'done' : 'todo' }; }).filter(Boolean);
+  const ds = rows.map(r => r.appt).filter(Boolean).sort();
+  return { from: ds[0] || '', to: ds[ds.length - 1] || '', at: new Date().toISOString(), rows };
+}
+const RV2_PORTAL_KEY = 'vapiq_portal_v1';   // file numbers, dates and status only — kept on this device
+function rv2PortalLoad() { try { return JSON.parse(localStorage.getItem(RV2_PORTAL_KEY) || 'null'); } catch { return null; } }
+function rv2PortalInfo() {
+  const P = rv2PortalParse(document.getElementById('rv2Portal').value) || rv2PortalLoad();
+  const el = document.getElementById('rv2PortalInfo'); if (!el) return;
+  el.textContent = P && P.rows.length ? `${P.rows.length} visits · ${rv2Day(P.from)} → ${rv2Day(P.to)} · read ${new Date(P.at).toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : 'Nothing read yet.';
+}
+const rv2Days = (a, b) => Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 86400000);
+// What differs between the portal and VaPiq (also feeds Checks)
+function rv2PortalDiff(P) {
+  const today = rv2Today(), byFile = {}; patients.forEach(p => { const f = rv2Fn(p); if (f) byFile[f] = p; });
+  const pFiles = new Set(P.rows.map(r => r.file));
+  const out = { notIn: [], gone: [], date: [], hold: [], confirm: [], report: [], same: 0 };
+  P.rows.forEach(r => {
+    const p = byFile[r.file];
+    const who = `#${r.file}${r.coord ? ' · ' + r.coord : ''}`;
+    if (!p) { out.notIn.push({ fn: r.file, t: `File #${r.file}`, why: `On the portal (${r.status || 'assigned'}, ${rv2Day(r.appt)}${r.coord ? ', ' + r.coord : ''}) · not in VaPiq` }); return; }
+    let any = false;
+    const name = p['Patient Name'] || '', appt = String(p['Appointment Date & Time'] || '').slice(0, 10), conf = !!p['Appointment Confirmed'];
+    const vDate = conf && appt ? appt : (p['Due Date'] || '');
+    if (p['Archived'] && !/cancel|complet/i.test(r.status)) { out.hold.push({ p, why: `On hold in VaPiq · still ${String(r.status || 'assigned').toLowerCase()} on the portal for ${rv2Day(r.appt)}` }); any = true; }
+    else if (r.appt && /^\d{4}-\d{2}-\d{2}$/.test(vDate) && Math.abs(rv2Days(vDate, r.appt)) > 3) { out.date.push({ p, why: `Portal ${rv2Day(r.appt)} · VaPiq ${conf && appt ? 'appointment' : 'due'} ${rv2Day(vDate)} (${rv2Days(vDate, r.appt) > 0 ? '+' : ''}${rv2Days(vDate, r.appt)} days)` }); any = true; }
+    if (conf && appt && appt >= today && !r.conf) { out.confirm.push({ p, d: appt, why: `Confirmed in VaPiq for ${rv2Day(appt)}${String(p['Appointment Date & Time']).length > 10 ? ' ' + String(p['Appointment Date & Time']).slice(11, 16) : ''} · not confirmed on the portal` }); any = true; }
+    const inj = rv2Recs(p).map(x => String(x.date).slice(0, 10)).filter(d => d <= today && (!r.appt || rv2Days(d, r.appt) >= -10)).sort().pop();
+    if (inj && r.report !== 'done') { out.report.push({ p, d: inj, why: `Injected ${rv2Day(inj)} · portal report not filled` }); any = true; }
+    if (!any) out.same++;
+  });
+  // In VaPiq, active, due/booked inside the portal's dates, but not on the portal
+  if (P.from && P.to) patients.forEach(p => {
+    if (p['Archived'] || pFiles.has(rv2Fn(p))) return;
+    const appt = String(p['Appointment Date & Time'] || '').slice(0, 10), d = (p['Appointment Confirmed'] && appt) ? appt : (p['Due Date'] || '');
+    if (d >= P.from && d <= P.to) out.gone.push({ p, why: `VaPiq ${appt && p['Appointment Confirmed'] ? 'appointment' : 'due'} ${rv2Day(d)} · not on the portal for these dates — closed or moved?` });
+  });
+  out.confirm.sort((a, b) => a.d.localeCompare(b.d)); out.report.sort((a, b) => a.d.localeCompare(b.d));
+  return out;
+}
+function rv2PortalCompare(quiet) {
+  const ta = document.getElementById('rv2Portal'), out = document.getElementById('rv2PortalOut');
+  let P = ta.value.trim() ? rv2PortalParse(ta.value) : rv2PortalLoad();
+  if (!P || !P.rows.length) { if (!quiet) toast('Paste what the bookmark copied first', 'warning'); out.innerHTML = ''; return; }
+  if (ta.value.trim()) { try { localStorage.setItem(RV2_PORTAL_KEY, JSON.stringify(P)); } catch {} }
+  rv2PortalInfo();
+  const D = rv2PortalDiff(P);
+  const li = r => `<div class="rv2-li" onclick="rv2Open('${rv2Esc(r.p ? rv2Fn(r.p) : r.fn)}')"><span>${rv2Esc(r.p ? (r.p['Patient Name'] || '') : r.t)} ${r.p ? `<small>#${rv2Esc(rv2Fn(r.p))}</small>` : ''}</span><small>${rv2Esc(r.why)}</small></div>`;
+  const grp = (t, c, rows) => rows.length ? `<div class="rv2-grp"><div class="rv2-gh rv2-gh--${c}">${t} <b>${rows.length}</b></div>${rows.map(li).join('')}</div>` : '';
+  out.innerHTML = `<div class="rv2-kpis"><div class="rv2-kpi"><b>${D.same}</b><span>Match</span></div><div class="rv2-kpi"><b class="bad">${D.notIn.length + D.gone.length}</b><span>Missing</span></div>
+      <div class="rv2-kpi"><b class="warn">${D.date.length + D.hold.length}</b><span>Different</span></div><div class="rv2-kpi"><b class="warn">${D.confirm.length + D.report.length}</b><span>To do on portal</span></div></div>
+    ${grp('＋ On the portal, not in VaPiq', 'bad', D.notIn)}${grp('✕ In VaPiq, not on the portal', 'bad', D.gone)}
+    ${grp('⏸ On hold in VaPiq, still assigned', 'warn', D.hold)}${grp('📅 Date differs by more than 3 days', 'warn', D.date)}
+    ${grp('✓ Confirm on the portal', 'info', D.confirm)}${grp('📝 Portal report to fill', 'info', D.report)}
+    ${D.notIn.length + D.gone.length + D.date.length + D.hold.length + D.confirm.length + D.report.length ? '' : '<div class="rv2-sub" style="padding:10px 2px">✓ The portal and VaPiq agree.</div>'}`;
+  try { rv2Init(); } catch {}
 }
 function rv2Init() {
   const mi = document.getElementById('rv2Month'); if (mi && !mi.value) mi.value = rv2Today().slice(0, 7);
   rv2Render();
-  if (RV2.mode !== 'chk') { try { const C = rv2Checks(); const n = C.unbilled.length + C.rx.length + C.lost.length + C.miss.length; document.getElementById('rv2ChkN').textContent = n || ''; } catch {} }
+  if (RV2.mode !== 'chk') { try { const C = rv2Checks(); const n = C.unbilled.length + C.rx.length + C.lost.length + C.miss.length + (C.portal ? C.portal.confirm.length + C.portal.report.length : 0); document.getElementById('rv2ChkN').textContent = n || ''; } catch {} }
 }
 Object.assign(window, { rv2Init, rv2Render, rv2SetMode, rv2SetView, rv2SetChip, rv2Sort, rv2Open, rv2ExportXls, rv2Copy, rv2Print,
-  rv2NotesInfo, rv2LoadExcel, rv2Compare, rv2DownloadXls, rv2CopyDiff });
+  rv2NotesInfo, rv2LoadExcel, rv2Compare, rv2DownloadXls, rv2CopyDiff, rv2SetSrc, rv2CopyBm, rv2PortalInfo, rv2PortalCompare, rv2PortalParse, rv2PortalBookmark });
 </script>
 
 </body>
