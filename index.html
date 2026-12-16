@@ -10969,10 +10969,20 @@ function goToPatient(fn) {
   switchToTab(tab);
   let tries = 0;
   const show = () => {
-    const card = document.querySelector(`.patient-card[data-id="${p.id}"]`);
+    let card = document.querySelector(`.patient-card[data-id="${p.id}"]`);
+    // The list draws 5 date groups at a time as you scroll: draw on until the card is there
+    const el = document.getElementById('mainContent');
+    while (!card && el && typeof _vsRenderBatch === 'function' && _vsNextIdx < _vsSegments.length) {
+      _vsRenderBatch(el);
+      card = document.querySelector(`.patient-card[data-id="${p.id}"]`);
+    }
     if (!card) { if (++tries < 12) setTimeout(show, 150); else showToast('Could not show the card — search for #' + norm(fn), 'warn'); return; }
     card.classList.add('expanded');
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // The page scrolls smoothly by default (CSS), so far down a long list jump there at once —
+    // a glide of thousands of pixels gets cut short by the switch to the list's own scroll to the top
+    const r = card.getBoundingClientRect();
+    const top = Math.max(0, window.scrollY + r.top - Math.max(80, (window.innerHeight - r.height) / 2));
+    window.scrollTo({ top, behavior: Math.abs(r.top) > window.innerHeight * 2 ? 'instant' : 'smooth' });
     card.style.outline = '3px solid var(--amber)';
     card.style.outlineOffset = '2px';
     setTimeout(() => { card.style.outline = ''; card.style.outlineOffset = ''; }, 2500);
