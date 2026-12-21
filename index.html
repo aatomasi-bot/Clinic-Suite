@@ -8051,6 +8051,19 @@ function _applyInvoiceOp(data, op) {
       day.extras = (day.extras || []).concat([{ km: op.add_km, min: op.add_min, files: op.patients.map(p => p.file) }]);
       break;
     }
+    case 'fixDay': {
+      // Correct a day already on the invoice: km / minutes billed and patients added by mistake.
+      // The values are the BILLED ones; "driven" is kept as billed + the commute deduction.
+      const day = data.days.find(d => d.date === op.date); if (!day) break;
+      const was = { net_km: day.net_km || 0, net_time: day.net_time || 0, n: day.patients.length };
+      day.net_km = Math.max(0, op.net_km);   day.raw_km = day.net_km + INVOICE_DEDUCT_KM;
+      day.net_time = Math.max(0, op.net_time); day.raw_time = day.net_time + INVOICE_DEDUCT_MIN;
+      delete day.extras;   // folded into the corrected totals
+      const drop = new Set((op.remove_files || []).map(String));
+      day.patients = day.patients.filter(p => !drop.has(String(p.file)));
+      day.corrected = { at: op.at || new Date().toISOString(), was: (day.corrected && day.corrected.was) || was };
+      break;
+    }
     case 'setCpp': {
       const day = data.days.find(d => d.date === op.date);
       const p = day && day.patients.find(x => String(x.file) === String(op.file));
@@ -8409,12 +8422,15 @@ function _renderInvoiceViewInner() {
           <span style="font-size:11px;font-weight:700;color:var(--teal-dark)">${fmt(dayAmt)}</span>
           ${data.finalized ? '' : `<button onclick="openAddDayModal('${day.date}','extra')" title="Add a patient seen later the same day (extra km and time, no second deduction)"
             style="font-size:11px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--teal),var(--teal-dark));border:none;border-radius:999px;padding:4px 10px;cursor:pointer;white-space:nowrap">＋ Extra visit</button>`}
+          ${data.finalized ? '' : `<button onclick="openFixDayModal('${day.date}')" title="Correct km, minutes or patients for this day"
+            style="font-size:11px;font-weight:700;color:var(--text);background:var(--card);border:1.5px solid var(--border);border-radius:999px;padding:3px 10px;cursor:pointer;white-space:nowrap">✏️ Fix</button>`}
           <button onclick="removeDayFromInvoice(${realIdx})" style="color:var(--red);font-size:14px;cursor:pointer;background:none;border:none;padding:0 4px" title="Remove day">✕</button>
         </div>
         <div style="padding:8px 14px;font-size:11px;color:var(--text-2);display:flex;gap:16px;flex-wrap:wrap">
           <span>🚗 ${day.raw_km}km − 20 = <strong>${day.net_km}km billed</strong></span>
           <span>⏱ ${day.raw_time}min − 40 = <strong>${day.net_time}min billed</strong></span>
           ${dayCpp ? `<span>🩺 ${dayCpp} CPP survey${dayCpp>1?'s':''}</span>` : ''}
+          ${day.corrected ? `<span style="color:#9A5B06" title="Corrected ${new Date(day.corrected.at).toLocaleString('en-CA')}">✏️ corrected · was ${day.corrected.was.net_km} km, ${day.corrected.was.net_time} min, ${day.corrected.was.n} patient${day.corrected.was.n!==1?'s':''}</span>` : ''}
           ${(day.extras||[]).length ? `<span style="color:var(--teal-dark)">➕ incl. extra visit${day.extras.length>1?'s':''}: +${day.extras.reduce((t,x)=>t+(x.km||0),0)} km, +${day.extras.reduce((t,x)=>t+(x.min||0),0)} min</span>` : ''}
         </div>
         <div style="padding:4px 14px 8px;display:flex;flex-wrap:wrap;gap:4px">
@@ -8808,6 +8824,60 @@ function removeDayFromInvoice(idx) {
   changeInvoice(key, { type: 'removeDay', date: day.date });
   renderInvoiceView();
 }
+
+// ── Fix a day already on the invoice (Dec 20, 2026) ─────────────────────
+// Set the km / minutes BILLED (after the 20 km / 40 min commute) and drop patients added by mistake.
+let _fixDrop = new Set();
+function _fixDayKey(date) { return invoiceStorageKey(+date.slice(0, 4), +date.slice(5, 7)); }
+function openFixDayModal(date) {
+  const day = (loadInvoiceData(_fixDayKey(date)).days || []).find(d => d.date === date);
+  if (!day) { toast('That day is not on the invoice', 'warning'); return; }
+  _fixDrop = new Set();
+  const m = document.getElementById('fixDayModal');
+  m.dataset.date = date;
+  document.getElementById('fixDayDate').textContent = new Date(date + 'T00:00:00').toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  document.getElementById('fixDayKm').value = day.net_km || 0;
+  document.getElementById('fixDayMin').value = day.net_time || 0;
+  m.dataset.was = JSON.stringify({ km: day.net_km || 0, min: day.net_time || 0 });
+  renderFixDay();
+  openModal('fixDayModal');
+}
+function fixDayDrop(file) { file = String(file); _fixDrop.has(file) ? _fixDrop.delete(file) : _fixDrop.add(file); renderFixDay(); }
+function renderFixDay() {
+  const m = document.getElementById('fixDayModal'), date = m.dataset.date, was = JSON.parse(m.dataset.was || '{}');
+  const day = (loadInvoiceData(_fixDayKey(date)).days || []).find(d => d.date === date) || { patients: [] };
+  const km = Math.max(0, parseInt(document.getElementById('fixDayKm').value) || 0);
+  const min = Math.max(0, parseInt(document.getElementById('fixDayMin').value) || 0);
+  document.getElementById('fixDayPats').innerHTML = day.patients.map(p => {
+    const off = _fixDrop.has(String(p.file));
+    return `<span onclick="fixDayDrop('${esc(String(p.file))}')" title="${off ? 'Keep on the invoice' : 'Remove from this day'}"
+      style="display:inline-flex;align-items:center;gap:5px;border:1.5px solid ${off ? 'var(--red)' : 'var(--border)'};border-radius:7px;padding:4px 9px;font-size:12px;font-weight:600;cursor:pointer;
+      background:${off ? 'rgba(220,60,60,.08)' : 'var(--bg)'};color:${off ? 'var(--red)' : 'var(--text)'};${off ? 'text-decoration:line-through;' : ''}">
+      ${esc(p.initials)} #${esc(String(p.file))} <b style="font-size:11px">${off ? '↺' : '✕'}</b></span>`;
+  }).join('');
+  const kept = day.patients.filter(p => !_fixDrop.has(String(p.file)));
+  const money = (k, mi, pats) => pats.length * INVOICE_RATES.visit + k * INVOICE_RATES.km + mi / 60 * INVOICE_RATES.hrRate + pats.filter(p => p.cpp).length * INVOICE_RATES.cpp;
+  const before = money(was.km || 0, was.min || 0, day.patients), after = money(km, min, kept), d = after - before;
+  const f = v => '$' + Math.abs(v).toFixed(2);
+  document.getElementById('fixDayCalc').innerHTML =
+    `🚗 <b>${km} km billed</b> <small>(${km + INVOICE_DEDUCT_KM} km driven − ${INVOICE_DEDUCT_KM})</small> · was ${was.km}<br>
+     ⏱ <b>${min} min billed</b> <small>(${min + INVOICE_DEDUCT_MIN} min worked − ${INVOICE_DEDUCT_MIN})</small> · was ${was.min}<br>
+     👥 ${kept.length} patient${kept.length !== 1 ? 's' : ''}${_fixDrop.size ? ` <span style="color:var(--red)">(${_fixDrop.size} removed)</span>` : ''}<br>
+     Day before tax: ${f(before)} → <b>${f(after)}</b> <span style="color:${d >= 0 ? 'var(--teal-dark)' : 'var(--red)'};font-weight:800">(${d >= 0 ? '+' : '−'}${f(d)})</span>`;
+}
+function saveFixDay() {
+  const m = document.getElementById('fixDayModal'), date = m.dataset.date;
+  const km = Math.max(0, parseInt(document.getElementById('fixDayKm').value) || 0);
+  const min = Math.max(0, parseInt(document.getElementById('fixDayMin').value) || 0);
+  const day = (loadInvoiceData(_fixDayKey(date)).days || []).find(d => d.date === date);
+  if (!day) { closeModal('fixDayModal'); return; }
+  if (day.patients.length && _fixDrop.size >= day.patients.length) { toast('To remove every patient, remove the whole day (✕) instead', 'warning'); return; }
+  changeInvoice(_fixDayKey(date), { type: 'fixDay', date, net_km: km, net_time: min, remove_files: [..._fixDrop], at: new Date().toISOString() });
+  closeModal('fixDayModal');
+  toast(`✏️ ${date} corrected — ${km} km, ${min} min billed${_fixDrop.size ? `, ${_fixDrop.size} patient${_fixDrop.size > 1 ? 's' : ''} removed` : ''}`, 'success');
+  renderInvoiceView();
+}
+window.openFixDayModal = openFixDayModal; window.fixDayDrop = fixDayDrop; window.renderFixDay = renderFixDay; window.saveFixDay = saveFixDay;
 
 // Toggle CPP charge for one patient in an already-saved invoice day.
 // dayIdx = index into data.days[], patIdx = index into day.patients[].
@@ -11374,6 +11444,37 @@ window.stripTimeWindow     = stripTimeWindow;
   </div>
 </div>
 
+<div class="modal-overlay" id="fixDayModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">✏️ Fix this day</div>
+        <div style="font-size:12px;color:var(--text-2);margin-top:2px" id="fixDayDate"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('fixDayModal')">✕</button>
+    </div>
+    <div class="modal-body" style="padding:14px 16px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div style="flex:1;min-width:130px">
+          <label style="font-size:10px;font-weight:700;color:var(--text-2);display:block;margin-bottom:4px">🚗 KM BILLED (after −20)</label>
+          <input id="fixDayKm" type="number" min="0" oninput="renderFixDay()" class="form-control">
+        </div>
+        <div style="flex:1;min-width:130px">
+          <label style="font-size:10px;font-weight:700;color:var(--text-2);display:block;margin-bottom:4px">⏱ MINUTES BILLED (after −40)</label>
+          <input id="fixDayMin" type="number" min="0" oninput="renderFixDay()" class="form-control">
+        </div>
+      </div>
+      <div style="font-size:10px;font-weight:700;color:var(--text-2);margin-bottom:6px">👥 PATIENTS — tap one added by mistake to remove it</div>
+      <div id="fixDayPats" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
+      <div id="fixDayCalc" style="font-size:12px;line-height:1.7;color:var(--text-2);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px"></div>
+    </div>
+    <div class="modal-footer" style="padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:10px">
+      <button class="btn-secondary" onclick="closeModal('fixDayModal')" style="flex:1">Cancel</button>
+      <button class="btn-primary" onclick="saveFixDay()" style="flex:2">✓ Save correction</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="addDayModal">
   <div class="modal" style="max-height:92vh;display:flex;flex-direction:column">
     <div class="modal-handle"></div>
