@@ -2884,7 +2884,9 @@ a:focus:not(:focus-visible) { outline: none; }
 @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .card-time { color: var(--teal-2); background: color-mix(in srgb, var(--teal) 22%, transparent); border-color: color-mix(in srgb, var(--teal-2) 45%, transparent); } }
 .card-actions { gap: 0.4rem; min-height: 54px; } /* the old 44px note button set this height — keep it */
 </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <!-- Database library: our own copy, so the app opens even when jsDelivr is blocked or slow (jsDelivr is the backup). -->
+  <script src="js/supabase-2.121.0.js"></script>
+  <script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"><\/script>')</script>
   <script>
     window.PDFJS_URL    = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
     window.PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -2898,6 +2900,17 @@ a:focus:not(:focus-visible) { outline: none; }
 <body>
 
 <!-- HEADER -->
+
+<!-- START PROBLEM — shown when the app could not start (covers the sign-in form, which would not work) -->
+<div id="startErr" role="alert" style="display:none;position:fixed;inset:0;z-index:10000;padding:1.5rem;
+  background:linear-gradient(160deg,#0d1f35 0%,#1B2638 50%,#1a3a4a 100%);align-items:center;justify-content:center">
+  <div class="login-card" style="text-align:center">
+    <div style="font-size:44px;margin-bottom:.5rem">📡</div>
+    <div class="login-title">VaPiq couldn’t start</div>
+    <p id="startErrMsg" style="color:rgba(255,255,255,.75);font-size:14px;line-height:1.6;margin:.75rem 0 1.25rem"></p>
+    <button class="login-btn" onclick="location.reload()">Try again</button>
+  </div>
+</div>
 
 <!-- LOGIN SCREEN — shown until authenticated -->
 <div id="loginScreen">
@@ -10463,7 +10476,15 @@ window.addEventListener('online', () => { _lastSyncTs = 0; _maybeResync(); });
 // Called after any local update so we don't double-reload
 function _markLocalUpdate() { _lastLocalUpdateTs = Date.now(); }
 
+function _showStartError(msg) {
+  document.getElementById('startErrMsg').textContent = msg;
+  document.getElementById('startErr').style.display = 'flex';
+}
 document.addEventListener('DOMContentLoaded', async () => {
+  if (!window.supabase) {
+    _showStartError('A file it needs did not load. Check your internet connection, turn off any content blocker for this site, then try again.');
+    return;
+  }
   // Supabase — init client first (no network call yet)
   if (!_sb) _sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   // Register real doLogin (replaces head shim)
@@ -10471,7 +10492,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('syncDot').className = 'sync-dot connected';
 
   // Check for existing session (persisted from last login)
-  const { data: { session } } = await _sb.auth.getSession();
+  let session;
+  try { ({ data: { session } } = await _sb.auth.getSession()); }
+  catch (e) {
+    console.error(e);
+    _showStartError('It could not check your sign-in (' + (e.message || e) + '). Try again.');
+    return;
+  }
   if (session) {
     // Already logged in — but a stored sign-in can be dead (signed out everywhere
     // from another device): say so instead of quietly showing old data
