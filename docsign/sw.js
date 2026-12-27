@@ -1,17 +1,11 @@
 /* VaPiq Sign service worker — offline app shell + cached PDF libraries. */
-const VERSION = 'vapiq-sign-v2';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
-const LIBS = [
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'
-];
+const VERSION = 'vapiq-sign-v3';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
+  './lib/pdf-3.11.174.min.js', './lib/pdf.worker-3.11.174.min.js', './lib/pdf-lib-1.17.1.min.js'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(async c => {
-    await c.addAll(SHELL);
-    await Promise.all(LIBS.map(u => fetch(u, {mode: 'cors'}).then(r => r.ok && c.put(u, r)).catch(() => {})));
-  }).then(() => self.skipWaiting()));
+  // All or nothing: the app only counts as ready for offline use once the PDF tools are saved too.
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -27,7 +21,7 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === location.origin;
   // The app page: network first so updates arrive, cache when offline.
   if (req.mode === 'navigate' || (sameOrigin && /\/(index\.html)?$/.test(url.pathname))) {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r; })
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); } return r; })
       .catch(() => caches.match('./index.html')));
     return;
   }

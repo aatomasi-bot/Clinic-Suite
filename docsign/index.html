@@ -24,8 +24,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<!-- PDF tools: our own copies, so signing works even when cdnjs is blocked or slow (cdnjs is the backup). Also listed in sw.js. -->
+<script src="lib/pdf-3.11.174.min.js"></script>
+<script>window.pdfjsLib||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/script>')</script>
+<script src="lib/pdf-lib-1.17.1.min.js"></script>
+<script>window.PDFLib||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"><\/script>')</script>
 <script>
 /* VaPiq theme — reuses the accent picked in the Clinical Suite when hosted on the same site */
 (function(){
@@ -311,7 +314,7 @@ input[type=range]{width:100%; accent-color:var(--accent)}
    VaPiq Sign — scan, fill & sign PDFs entirely on-device.
    Libraries: pdf.js (render) + pdf-lib (write). No uploads.
    ════════════════════════════════════════════════════════════════ */
-const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const PDFJS_WORKERS = ['lib/pdf.worker-3.11.174.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js']; // ours first, then the backup
 const INK = {black:'#111111', blue:'#1F3FA8'};
 const INK_RGB = {black:[17,17,17], blue:[31,63,168]};
 const PT = 72; // points per inch
@@ -349,7 +352,7 @@ en:{share:'Share', emptyTitle:'Scan, fill & sign', emptySub:'Open the vendor’s
   filterTitle:'Clean up', filterSub:'Choose the look of the page', fAuto:'Auto', fColor:'Original', fGray:'Grayscale', fBW:'B&W', rotate:'Rotate', back:'Back', addPage:'Add page',
   pageAdded:'Page added', pageAddedMsg:'Scan another page for this document?', scanNext:'Scan next page', finishScan:'Finished',
   sigTitle:'Clean the signature', sigSub:'Move the slider until only the ink remains', threshold:'Ink strength', useOnce:'Place on document', saveStamp:'Save to my stamps',
-  loading:'Opening…', rendering:'Processing…', restored:'Your last document was restored', libFail:'Could not load the PDF engine. Connect to the internet once so the app can cache it.',
+  loading:'Opening…', rendering:'Processing…', restored:'Your last document was restored', libFail:'The PDF tools did not load. Check your internet connection, turn off any content blocker for this site, then try again.', libFailTitle:'VaPiq Sign couldn’t start', retry:'Try again',
   openFail:'Could not open this file', noPages:'Add pages first', deleted:'Deleted', undone:'Undone', rename:'Document name', stampSaved:'Saved to my stamps',
   placed:'Drag to move · pull the round handle to resize', pdfBuildFail:'Could not create the PDF', onlyLast:'A document needs at least one page',
   templates:'Form layouts', templatesSub:'Reuse positions on forms that repeat', saveTpl:'Save this layout', saveTplSub:'Text, dates, checks and signature boxes are remembered for this form',
@@ -391,7 +394,7 @@ fr:{share:'Partager', emptyTitle:'Numériser, remplir et signer', emptySub:'Ouvr
   filterTitle:'Nettoyage', filterSub:'Choisissez l’apparence de la page', fAuto:'Auto', fColor:'Original', fGray:'Gris', fBW:'N&B', rotate:'Pivoter', back:'Retour', addPage:'Ajouter la page',
   pageAdded:'Page ajoutée', pageAddedMsg:'Numériser une autre page pour ce document ?', scanNext:'Page suivante', finishScan:'Terminé',
   sigTitle:'Nettoyer la signature', sigSub:'Ajustez le curseur pour ne garder que l’encre', threshold:'Intensité de l’encre', useOnce:'Placer sur le document', saveStamp:'Enregistrer dans mes tampons',
-  loading:'Ouverture…', rendering:'Traitement…', restored:'Votre dernier document a été restauré', libFail:'Impossible de charger le moteur PDF. Connectez-vous à Internet une fois pour que l’app le mette en cache.',
+  loading:'Ouverture…', rendering:'Traitement…', restored:'Votre dernier document a été restauré', libFail:'Les outils PDF n’ont pas été chargés. Vérifiez votre connexion Internet, désactivez tout bloqueur de contenu pour ce site, puis réessayez.', libFailTitle:'VaPiq Sign n’a pas pu démarrer', retry:'Réessayer',
   openFail:'Impossible d’ouvrir ce fichier', noPages:'Ajoutez d’abord des pages', deleted:'Supprimé', undone:'Annulé', rename:'Nom du document', stampSaved:'Enregistré dans mes tampons',
   placed:'Glissez pour déplacer · tirez la poignée ronde pour redimensionner', pdfBuildFail:'Impossible de créer le PDF', onlyLast:'Un document doit avoir au moins une page',
   templates:'Gabarits de formulaires', templatesSub:'Réutiliser les positions sur les formulaires répétitifs', saveTpl:'Enregistrer cette disposition', saveTplSub:'Texte, dates, crochets et zones de signature sont mémorisés pour ce formulaire',
@@ -535,10 +538,14 @@ let libsOK = !!(window.pdfjsLib && window.PDFLib);
 async function initPdfjs(){
   if(!window.pdfjsLib) return;
   // Load the worker through fetch so the service worker cache serves it offline.
-  try{
-    const r = await fetch(PDFJS_WORKER); if(!r.ok) throw 0;
-    pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([await r.text()], {type:'text/javascript'}));
-  }catch(e){ pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; }
+  for(const u of PDFJS_WORKERS){
+    try{
+      const r = await fetch(u); if(!r.ok) continue;
+      pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([await r.text()], {type:'text/javascript'}));
+      return;
+    }catch(e){}
+  }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKERS[0];
 }
 function pdfDoc(srcId){
   if(!R.pdfs[srcId]){
@@ -1756,7 +1763,8 @@ document.addEventListener('keydown', e=>{
 /* ───────────── start ───────────── */
 (async function start(){
   applyLang();
-  if(!libsOK){ buildViewer(); toast(t('libFail'), 6000); }
+  if(!libsOK){ buildViewer(); dialog({title:t('libFailTitle'), msg:t('libFail'), buttons:[
+    {label:t('cancel'), value:false}, {label:t('retry'), value:true, pri:true}]}).then(v=>{ if(v) location.reload(); }); }
   else await initPdfjs();
   try{
     const saved = await IDB.get('project');
