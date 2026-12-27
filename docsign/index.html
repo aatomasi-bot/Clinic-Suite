@@ -336,6 +336,9 @@ en:{share:'Share', emptyTitle:'Scan, fill & sign', emptySub:'Open the vendor’s
   enterText:'Enter text', ok:'OK', save:'Save', edit:'Edit', copy:'Copy', smaller:'Smaller', bigger:'Bigger', thinner:'Thinner stroke', thicker:'Thicker stroke', size:'Size', stroke:'Stroke',
   addOrReplace:'You already have a document open', addOrReplaceMsg:'Add the new pages to it, or start a new document?', addToDoc:'Add pages', replaceDoc:'New document',
   closeConfirm:'Close this document?', closeConfirmMsg:'Unsaved changes are lost. Share or download it first if you need it.', close:'Close',
+  notSent:'Not sent', unsentTitle:'This document hasn’t been sent', unsentCloseMsg:'You haven’t shared or downloaded the latest version. The only copy is on this device, and it would be lost if the device is reset.',
+  unsentReplaceMsg:'You haven’t shared or downloaded the latest version. Starting a new document permanently removes this one.', unsentDeleteMsg:'You haven’t shared or downloaded the latest version of “{name}”. Deleting it is permanent.',
+  unsentDeleteAllMsg:'{n} document(s) have not been sent. Deleting is permanent.', shareFirst:'Share first', closeAnyway:'Close anyway', replaceAnyway:'Replace anyway',
   batchShare:'Share several documents…', batchTitle:'Share several documents', batchHint:'Tick the signed documents to send together. Today’s are ticked.',
   batchPrepare:'Prepare {n} documents', batchShareN:'Share {n} documents', batchDownload:'Download all', batchNone:'Tick at least one document.',
   batchBuilding:'Preparing {i} of {n}…', batchReady:'{n} PDFs ready', openNow:'Open now', batchEmpty:'No recent documents yet. Close a signed document (keep it) and it appears here.',
@@ -375,6 +378,9 @@ fr:{share:'Partager', emptyTitle:'Numériser, remplir et signer', emptySub:'Ouvr
   enterText:'Saisir le texte', ok:'OK', save:'Enregistrer', edit:'Modifier', copy:'Copier', smaller:'Plus petit', bigger:'Plus grand', thinner:'Trait plus fin', thicker:'Trait plus épais', size:'Taille', stroke:'Trait',
   addOrReplace:'Un document est déjà ouvert', addOrReplaceMsg:'Ajouter les nouvelles pages à ce document, ou commencer un nouveau document ?', addToDoc:'Ajouter les pages', replaceDoc:'Nouveau document',
   closeConfirm:'Fermer ce document ?', closeConfirmMsg:'Les modifications seront perdues. Partagez-le ou téléchargez-le d’abord au besoin.', close:'Fermer',
+  notSent:'Non envoyé', unsentTitle:'Ce document n’a pas été envoyé', unsentCloseMsg:'Vous n’avez pas partagé ni téléchargé la dernière version. La seule copie est sur cet appareil et serait perdue si l’appareil était réinitialisé.',
+  unsentReplaceMsg:'Vous n’avez pas partagé ni téléchargé la dernière version. Commencer un nouveau document supprime celui-ci définitivement.', unsentDeleteMsg:'Vous n’avez pas partagé ni téléchargé la dernière version de « {name} ». La suppression est définitive.',
+  unsentDeleteAllMsg:'{n} document(s) non envoyé(s). La suppression est définitive.', shareFirst:'Partager d’abord', closeAnyway:'Fermer quand même', replaceAnyway:'Remplacer quand même',
   batchShare:'Partager plusieurs documents…', batchTitle:'Partager plusieurs documents', batchHint:'Cochez les documents signés à envoyer ensemble. Ceux d’aujourd’hui sont cochés.',
   batchPrepare:'Préparer {n} documents', batchShareN:'Partager {n} documents', batchDownload:'Tout télécharger', batchNone:'Cochez au moins un document.',
   batchBuilding:'Préparation {i} de {n}…', batchReady:'{n} PDF prêts', openNow:'Ouvert', batchEmpty:'Aucun document récent. Fermez un document signé (en le gardant) et il apparaîtra ici.',
@@ -472,12 +478,13 @@ const IDB = (()=>{
 /* ───────────── state ───────────── */
 // S is the document project (autosaved on-device). Item coordinates are fractions of the page as displayed.
 let S = blankProject();
-function blankProject(){ return { name:'', sources:{}, pages:[], items:[], inks:{}, sigs:[] }; }
+function blankProject(){ return { name:'', sources:{}, pages:[], items:[], inks:{}, sigs:[], sent:null }; }
 const R = { pdfs:{}, pageEls:new Map(), sel:null, armed:null, zoom:1, undo:[], inkCache:new Map(), inkImg:new Map() };
 const settings = Object.assign({ dateFmt:'ymd', color:'black' }, LS.get('vsign_settings', {}));
 const saveSettings = () => LS.set('vsign_settings', settings);
 let saveTimer;
 function persist(){
+  updateSub();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(()=>{ (S.pages.length ? IDB.set('project', S) : IDB.del('project')).catch(()=>{}); }, 600);
 }
@@ -488,6 +495,29 @@ function undo(){
   for(const p of S.pages) renderLayer(p.id);
   $('#undoBtn').disabled = !R.undo.length; persist(); toast(t('undone'), 1200);
 }
+
+/* ───────────── unsent documents ───────────── */
+// `sent` holds a fingerprint of the content last shared or downloaded, so any later edit makes
+// the document unsent again. Documents closed before this feature have no `sent`: status unknown.
+function contentSig(p){
+  const items = p.items.filter(i=>i.type!=='slot')
+    .map(i=>[i.page, i.type, i.x, i.y, i.type==='text' ? i.s : i.w, i.text, i.ink, i.color, i.weight||0]);
+  return JSON.stringify([p.pages.map(g=>[g.id, g.rot||0]), items]);
+}
+const hasWork = p => p.items.some(i=>i.type!=='slot') || p.pages.some(g=>g.kind==='img');
+const isUnsent = p => p.sent!==undefined && p.pages.length>0 && hasWork(p) && p.sent!==contentSig(p);
+async function markSent(built){ // [{project, sig}] — sig is taken when the PDF is built
+  for(const {project, sig} of built) project.sent = sig;
+  persist();
+  const sigs = new Map(built.filter(b=>b.project.rid).map(b=>[b.project.rid, b.sig]));
+  if(!sigs.size) return;
+  try{
+    const list = await getRecent();
+    for(const r of list) if(sigs.has(r.id)) r.project.sent = sigs.get(r.id);
+    await IDB.set('recent', list);
+  }catch(e){ console.error(e); }
+}
+const unsentTag = () => h('span',{style:'color:var(--danger); font-weight:600'}, ' · ⚠ '+t('notSent'));
 
 /* ───────────── geometry ───────────── */
 const pageById = id => S.pages.find(p=>p.id===id);
@@ -535,8 +565,13 @@ function todayStr(){ const d=new Date(); return `${d.getFullYear()}-${String(d.g
 
 async function askAddOrReplace(){
   if(!S.pages.length) return 'add';
-  return dialog({title:t('addOrReplace'), msg:t('addOrReplaceMsg'), buttons:[
+  const v = await dialog({title:t('addOrReplace'), msg:t('addOrReplaceMsg'), buttons:[
     {label:t('cancel'), value:null}, {label:t('replaceDoc'), value:'replace'}, {label:t('addToDoc'), value:'add', pri:true}]});
+  if(v!=='replace' || !isUnsent(S)) return v;
+  const w = await dialog({title:t('unsentTitle'), msg:t('unsentReplaceMsg'), buttons:[
+    {label:t('cancel'), value:null}, {label:t('replaceAnyway'), value:'replace', danger:true}, {label:t('shareFirst'), value:'share', pri:true}]});
+  if(w==='share'){ shareSheet(); return null; }
+  return w;
 }
 function resetProject(){
   for(const k in R.pdfs) R.pdfs[k].then(d=>d.destroy()).catch(()=>{});
@@ -1118,8 +1153,10 @@ function recentSheet(){
     for(const r of list){
       const when = new Date(r.savedAt).toLocaleString(LANG==='fr'?'fr-CA':'en-CA', {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'});
       const del = h('span',{class:'ibtn', style:'color:var(--danger)', onclick:async e=>{ e.stopPropagation();
+        if(isUnsent(r.project) && !await dialog({title:t('unsentTitle'), msg:t('unsentDeleteMsg').replace('{name}', ()=>r.name), buttons:[
+          {label:t('cancel'),value:false},{label:t('del'),value:true,danger:true}]})) return;
         await IDB.set('recent', (await getRecent()).filter(x=>x.id!==r.id)); close(); recentSheet(); }}, icon('trash'));
-      box.append(li('file', r.name, `${r.pages} ${r.pages>1?t('pages'):t('page')} · ${t('savedOn')} ${when}`, async()=>{
+      box.append(li('file', r.name, [`${r.pages} ${r.pages>1?t('pages'):t('page')} · ${t('savedOn')} ${when}`, isUnsent(r.project) ? unsentTag() : null], async()=>{
         close(); if(S.pages.length && S.rid!==r.id) await stashCurrent();
         resetProject(); imgCache.clear(); S = Object.assign(blankProject(), r.project);
         buildViewer(); updateTitle(); persist(); toast(t('reopened'));
@@ -1127,13 +1164,17 @@ function recentSheet(){
     }
     b.append(box);
     if(list.length) b.append(h('button',{class:'btn danger wide', style:'margin-top:14px', onclick:async()=>{
-      if(await dialog({title:t('deleteAll')+' ?', buttons:[{label:t('cancel'),value:false},{label:t('del'),value:true,danger:true}]})){ await IDB.del('recent'); close(); } }}, t('deleteAll')));
+      const n = (await getRecent()).filter(r=>isUnsent(r.project)).length;
+      if(await dialog({title:t('deleteAll')+' ?', msg: n ? t('unsentDeleteAllMsg').replace('{n}', n) : null, buttons:[{label:t('cancel'),value:false},{label:t('del'),value:true,danger:true}]})){ await IDB.del('recent'); close(); } }}, t('deleteAll')));
   });
 }
 async function closeDocument(){
-  const v = await dialog({title:t('closeConfirm'), msg:t('closeKeepMsg'), buttons:[
-    {label:t('cancel'),value:null}, {label:t('deleteNow'),value:'delete',danger:true}, {label:t('close'),value:'keep',pri:true}]});
+  const unsent = isUnsent(S);
+  const v = await dialog({title:t(unsent?'unsentTitle':'closeConfirm'), msg:(unsent ? t('unsentCloseMsg')+' ' : '')+t('closeKeepMsg'), buttons:[
+    {label:t('cancel'),value:null}, {label:t('deleteNow'),value:'delete',danger:true},
+    {label:t(unsent?'closeAnyway':'close'),value:'keep',pri:!unsent}, ...(unsent ? [{label:t('shareFirst'),value:'share',pri:true}] : [])]});
   if(!v) return;
+  if(v==='share') return shareSheet();
   if(v==='keep') await stashCurrent();
   else if(S.rid) await IDB.set('recent', (await getRecent()).filter(x=>x.id!==S.rid)).catch(()=>{});
   await clearCurrent();
@@ -1141,7 +1182,11 @@ async function closeDocument(){
 function updateTitle(){
   $('#docTitle').textContent = S.pages.length ? (S.name || t('untitled')) : 'VaPiq Sign';
   $('#docPen').toggleAttribute('hidden', !S.pages.length);
-  $('#docSub').textContent = S.pages.length ? `${S.pages.length} ${S.pages.length>1?t('pages'):t('page')}` : '';
+  updateSub();
+}
+function updateSub(){
+  const sub = $('#docSub'); sub.textContent = S.pages.length ? `${S.pages.length} ${S.pages.length>1?t('pages'):t('page')}` : '';
+  if(isUnsent(S)) sub.append(unsentTag());
 }
 
 /* ───────────── page organizer ───────────── */
@@ -1555,7 +1600,7 @@ function batchShareSheet(){
     if(!docs.length){ b.append(h('p',{style:'margin:0 2px;color:var(--text-2);font-size:14px;line-height:1.45'}, t('batchEmpty'))); return; }
     const today = new Date().toDateString();
     const picked = new Set(docs.filter(d=>d.open || new Date(d.savedAt).toDateString()===today).map(d=>d.id));
-    let files = null;   // built PDFs (File objects), reset whenever the ticks change
+    let files = null, built = [];   // built PDFs (File objects) and what went into them, reset whenever the ticks change
     const status = h('p',{style:'margin:10px 2px; color:var(--text-2); font-size:13px'});
     const goB = h('button',{class:'btn pri wide'}), dlB = h('button',{class:'btn wide', style:'margin-top:8px', disabled:true}, t('batchDownload'));
     const refresh = ()=>{ files = null; dlB.disabled = true; status.textContent = '';
@@ -1567,7 +1612,7 @@ function batchShareSheet(){
       cb.checked = picked.has(d.id);
       cb.addEventListener('change', ()=>{ cb.checked ? picked.add(d.id) : picked.delete(d.id); refresh(); });
       box.append(h('label',{class:'li', style:'cursor:pointer'}, cb,
-        h('span',{class:'grow'}, h('b',{}, d.name), h('small',{}, `${d.pages} ${d.pages>1?t('pages'):t('page')} · ${d.open ? t('openNow') : t('savedOn')+' '+when}`))));
+        h('span',{class:'grow'}, h('b',{}, d.name), h('small',{}, `${d.pages} ${d.pages>1?t('pages'):t('page')} · ${d.open ? t('openNow') : t('savedOn')+' '+when}`, isUnsent(d.project) ? unsentTag() : null))));
     }
     b.append(h('p',{style:'margin:0 2px 12px;color:var(--text-2);font-size:13px;line-height:1.45'}, t('batchHint')), box, status, goB, dlB);
     refresh();
@@ -1576,14 +1621,15 @@ function batchShareSheet(){
     goB.onclick = async()=>{
       if(!picked.size) return toast(t('batchNone'));
       if(files){ // second tap: share — runs synchronously inside the tap (iOS needs that)
-        if(navigator.canShare && navigator.canShare({files})) navigator.share({files, title:t('batchTitle')}).catch(e=>{ if(e.name!=='AbortError'){ dlAll(); toast(t('shareFail')); } });
+        if(navigator.canShare && navigator.canShare({files})) navigator.share({files, title:t('batchTitle')}).then(()=>markSent(built)).catch(e=>{ if(e.name!=='AbortError'){ dlAll(); toast(t('shareFail')); } });
         else { dlAll(); toast(t('shareFail')); }
         return;
       }
-      goB.disabled = true; const chosen = docs.filter(d=>picked.has(d.id)), used = new Set(), out = [];
+      goB.disabled = true; const chosen = docs.filter(d=>picked.has(d.id)), used = new Set(), out = []; built = [];
       try{
         for(const [i, d] of chosen.entries()){
           status.textContent = t('batchBuilding').replace('{i}', i+1).replace('{n}', chosen.length);
+          built.push({project:d.project, sig:contentSig(d.project)});
           const bytes = d.open ? await buildPdf() : await buildPdfFor(d.project);
           out.push(new File([bytes], uniqueName(d.name, used), {type:'application/pdf'}));
         }
@@ -1592,7 +1638,7 @@ function batchShareSheet(){
       }catch(e){ console.error(e); status.textContent = t('pdfBuildFail') + ': ' + (e.message||e); }
       finally{ goB.disabled = false; }
     };
-    const dlAll = ()=>{ for(const f of files||[]){ const u = URL.createObjectURL(f); const a = h('a',{href:u, download:f.name}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 30000); } };
+    const dlAll = ()=>{ for(const f of files||[]){ const u = URL.createObjectURL(f); const a = h('a',{href:u, download:f.name}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 30000); } if(files) markSent(built); };
     dlB.onclick = dlAll;
   });
 }
@@ -1614,12 +1660,12 @@ function shareSheet(){
       h('p',{style:'margin:0 2px 6px; color:var(--text-2); font-size:13px; line-height:1.45'}, t('fixHint')),
       h('button',{class:'btn wide', style:'margin-top:6px', onclick:()=>{ close(); batchShareSheet(); }}, t('batchShare')),
       h('button',{class:'btn danger wide', style:'margin-top:6px', onclick:()=>{ close(); closeDocument(); }}, t('finish')));
-    let bytes = null;
+    let bytes = null; const built = [{project:S, sig:contentSig(S)}]; // what this PDF contains
     const file = ()=>{ const n = (baseName(name.value) || 'document') + '.pdf'; return new File([bytes], n, {type:'application/pdf'}); };
-    const download = ()=>{ const f = file(); const u = URL.createObjectURL(f); const a = h('a',{href:u, download:f.name}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 30000); };
+    const download = ()=>{ const f = file(); const u = URL.createObjectURL(f); const a = h('a',{href:u, download:f.name}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 30000); markSent(built); };
     shareB.onclick = ()=>{ // called synchronously inside the tap (iOS needs that)
       const f = file();
-      if(navigator.canShare && navigator.canShare({files:[f]})) navigator.share({files:[f], title:f.name}).catch(e=>{ if(e.name!=='AbortError'){ download(); toast(t('shareFail')); } });
+      if(navigator.canShare && navigator.canShare({files:[f]})) navigator.share({files:[f], title:f.name}).then(()=>markSent(built)).catch(e=>{ if(e.name!=='AbortError'){ download(); toast(t('shareFail')); } });
       else { download(); toast(t('shareFail')); }
     };
     dlB.onclick = download;
