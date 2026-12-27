@@ -434,6 +434,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 </head>
 <body>
 
+<div class="auth" id="startErr" role="alert">
+  <div style="font-size:48px;margin-bottom:4px">📡</div>
+  <h2>The planner couldn’t start</h2>
+  <p id="startErrMsg"></p>
+  <button onclick="location.reload()" style="margin-top:12px;background:linear-gradient(135deg,var(--teal),var(--td));
+    border:none;color:#fff;border-radius:9px;padding:13px 28px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">Try again</button>
+  <a href="./index.html" style="margin-top:12px;font-size:11px;color:var(--t3)">← Back to VaPiq</a>
+</div>
+
 <div class="auth" id="authScr">
   <div style="font-size:48px;margin-bottom:4px">📅</div>
   <h2 style="font-size:20px;font-weight:800;margin-bottom:4px">VaPiq Schedule Builder</h2>
@@ -600,7 +609,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   <button class="cancel-confirm-btn" onclick="executeCancellation()">🗑 Cancel Appointments</button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<!-- Database library: our own copy, so the planner opens even when jsDelivr is blocked or slow (jsDelivr is the backup). -->
+<script src="js/supabase-2.121.0.js"></script>
+<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"><\/script>')</script>
 <script>
 // ════════════════════════════════════════════════════════════
 // CONSTANTS
@@ -686,11 +697,26 @@ function mkDays(){
 // ════════════════════════════════════════════════════════════
 // BOOT
 // ════════════════════════════════════════════════════════════
+// Without this, a failed start left an empty planner ("NaN undefined", "_sb.from" errors).
+function showStartError(msg){
+  document.getElementById('startErrMsg').textContent=msg;
+  document.getElementById('startErr').classList.add('show');
+}
 document.addEventListener('DOMContentLoaded',async()=>{
-  _sb = window.supabase.createClient(SB_URL,SB_KEY);
-
-  // Try to get existing session
-  const{data:{session}}=await _sb.auth.getSession();
+  if(!window.supabase){
+    showStartError('A file it needs did not load. Check your internet connection, turn off any content blocker for this site, then try again.');
+    return;
+  }
+  let session;
+  try{
+    _sb = window.supabase.createClient(SB_URL,SB_KEY);
+    // Try to get existing session
+    ({data:{session}}=await _sb.auth.getSession());
+  }catch(e){
+    console.error(e);
+    showStartError('It could not check your sign-in ('+(e.message||e)+'). Try again.');
+    return;
+  }
 
   if(!session){
     // Show auth screen
